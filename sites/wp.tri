@@ -11,6 +11,7 @@ command: wpbind "Bind key for wikipedia, etc" bindurl wikipedia.org
 command: wpbind: "Bind key with description for wikipedia, etc" bindurl: wikipedia.org
 " Load definitions
 source ~/.tridactyl/sites/wp_bindings.tri
+wpbind: cy "Yank article heading" sitejs csites.wp.yankArticleName()
 wpbind c<C-h> showkeysurl wikipedia.org c
 wpbind ct<C-h> showkeysurl wikipedia.org ct
 

@@ -213,6 +213,9 @@ var csites = {
             );
         },
 
+        getArticleName: function() { return $1("#firstHeading").firstChild.textContent; },
+        yankArticleName: function() { return cutils.yank(this.getArticleName()); },
+
         toggleJa: function() {
             const url = location.href;
             if (/^https:\/\/en/.test(location.href)) {
