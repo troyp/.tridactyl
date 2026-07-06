@@ -22,9 +22,15 @@ command: alireset "Reset key for Aliexpress.com" reseturl aliexpress.com
 command: alibdoc "Provide a description on a separate line" js ;
 command: alishowkeys "(show bindings: ali)" showkeysurl aliexpress.com
 
+definesearch ali_search https://www.aliexpress.com/w/wholesale-%s.html -
+
 alibind: c<C-h> "(show bindings: ali)" alishowkeys c
 alibind: cc "ali: go" sitejs csites.ali.go()
+alibind: coc "ali: goto cart" openorsummonc https://www.aliexpress.com/p/shoppingcart/index.html
 alibind: coo "ali: goto orders" openorsummonc https://www.aliexpress.com/p/order/index.html
+alibind: cow "ali: goto wishlist" openorsummonc https://www.aliexpress.com/p/wish-manage/index.html
+alibind: css "ali: search (new tab)" : ali_search tab
+alibind: csS "ali: search (current tab)" : ali_search here
 
 " ───────────────────────────────────────────────────────────────────────────────
 " ╭────────────╮
