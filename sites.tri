@@ -131,6 +131,9 @@ colesbind: co<C-h> "(show bindings: coles/goto)" colesshowkeys co
 colesbind: coo "Goto orders" opos https://www.coles.com.au/account/orders
 colesbind: cor "Goto Buy Again" opos https://www.coles.com.au/bought-before
 
+" | ct -- coles/toggle |
+colesbind: cts "Toggle specials" urltogglequery filter_Special all
+
 " ───────────────────────────────────────────────────────────────────────────────
 " ╭──────────╮
 " │ Ebay.com │
@@ -185,6 +188,9 @@ fandombind: css "Search wiki" :fill `fandom_${COUNT?"":"tab"}search`
 " ╰─────────╯
 command fbind: bindurl: file://
 command fbind bindurl file://
+
+fbind: gu "Up one level" urlparent
+fbind: gU "Up to root" urlroot
 
 fbind: c<C-h> "(show bindings: file:)" showkeysurl file:// c
 fbind: cc "Copy filename" hint -p -c a.file,a.dir
@@ -304,6 +310,29 @@ ghbind: cyu "Yank user/repo name" :: jsb sites.gh.getUserAndRepo().join("/") | y
 ghbind: cyU "Yank user name"  :: jsb sites.gh.getUser() | yank!
 
 " ───────────────────────────────────────────────────────────────────────────────
+" ╭─────────────╮
+" │ git-scm.com │
+" ╰─────────────╯
+bindurl git-scm.com [[ cujs cutils.click("#nav>a","prev")
+bindurl git-scm.com ]] cujs cutils.click("#nav>a","next")
+
+" ───────────────────────────────────────────────────────────────────────────────
+" ╭───────────────╮
+" │ Goodreads.com │
+" ╰───────────────╯
+command: grbind "Bind key for Goodreads.com" bindurl goodreads.com
+command: grbind: "Bind key with description for Goodreads.com" bindurl: goodreads.com
+command: grreset "Reset key for Goodreads.com" reseturl goodreads.com
+command: grbdoc "Provide a description on a separate line" js ;
+command: grshowkeys "(show bindings: gr)" showkeysurl goodreads.com
+
+command gr_js "Run javascript after loading csites.js file (default COUNT=1)" cujs -r csites.js ; js_count
+command gr_js! "Run javascript after loading csites.js file (default COUNT=null)" cujs -r csites.js ; js_count!
+
+grbind: c<C-h> "(show bindings: gr)" grshowkeys c
+grbind: coe "Goto editions" cujs $1('button[aria-label="Book details and editions"],a.Button[href^="https://www.goodreads.com/work/editions/"]').click()
+
+" ───────────────────────────────────────────────────────────────────────────────
 " ╭────────────╮
 " │ Google.com │
 " ╰────────────╯
@@ -311,17 +340,19 @@ command: googlebind "Bind key for www.google.com" bindurl google.com
 command: googlebind: "Bind key with description for www.google.com" bindurl: google.com
 
 googlebind: f "Open link in current tab [HINT]" jsb hints.follow("-J")
-googlebind: F "Open link in new tab [HINT]" hint -Jb
+googlebind: F "Open link in new tab [HINT]" hint -Jb a,textarea
 googlebind: gf "Open multiple tabs in background tabs [HINNTS]" hint -qJb
 googlebind: g;s "Focus search box" cujs $1("input[aria-label=Search]").focus()
 
 googlebind c<C-h> showkeysurl google.com c
 googlebind: cc "images: copy src URL" sitejs csites.g.go()
+googlebind: ch "Show more from site" cshint -J #center_col a -F a=>csites.g.showMoreFromSite(a)
 
 googlebind: cii "Save selected image" hint -A #islsp c-wiz>div>div>div:nth-child(2) img
 
 " | ct -- google/toggle |
 googlebind ct<C-h> showkeysurl google.com ct
+googlebind: cti "Toggle display of images block" sitejs csites.g.displayImagesBlock("toggle")
 googlebind: ctn "Toggle Top stories" cujs cutils.hide("g-section-with-header", {toggle:true});
 
 " | cy -- google/yank |
@@ -401,6 +432,22 @@ command: mediumshowkeys "(show bindings: medium)" showkeysurl medium.com|scribe.
 
 mediumbind: c<C-h> "(show bindings: medium)" mediumshowkeys c
 mediumbind: ctt "Toggle scribe.rip" urltoggle medium.com scribe.rip
+
+" ───────────────────────────────────────────────────────────────────────────────
+" ╭─────────────────────╮
+" │ Merriam-Webster.com │
+" ╰─────────────────────╯
+command: mwbind "Bind key for Merriam-Webster.com" bindurl merriam-webster.com
+command: mwbind: "Bind key with description for Merriam-Webster.com" bindurl: merriam-webster.com
+command: mwreset "Reset key for Merriam-Webster.com" reseturl merriam-webster.com
+command: mwbdoc "Provide a description on a separate line" js ;
+command: mwshowkeys "(show bindings: mw)" showkeysurl merriam-webster.com
+
+command mw_js "Run javascript after loading csites.js file (default COUNT=1)" cujs -r  ; js_count
+command mw_js! "Run javascript after loading csites.js file (default COUNT=null)" cujs -r  ; js_count!
+
+mwbind: c<C-h> "(show bindings: mw)" mwshowkeys c
+mwbind: cy "Copy synonyms" cujs cutils.yank($$(".sim-list-scored span.syl").map(e=>e.textContent).join("\n"))
 
 " ───────────────────────────────────────────────────────────────────────────────
 " ╭───────────────╮
@@ -495,6 +542,11 @@ sebind: csd "Save draft answer" cujs saveText('.wmd-input',{prop:'value',dir:'~/
 " | ct -- SE/toggle |
 sebind: ct<C-h> "(show bindings: se/toggle)" seshowkeys ct
 sebind: ctw "Toggle widen content" se_js se.widen()
+sebdoc cyc "yank comment href"
+
+" | cy -- SE/yank |
+sebind: cy<C-h> "(show bindings: se/cy)" seshowkeys cy
+sebind cyc hintcujs -Jc div.comment-text -F e=>cutils.yank(`${tri.contentLocation}#${e.parentElement.id}`)
 
 " ───────────────────────────────────────────────────────────────────────────────
 " ╭──────────────╮
