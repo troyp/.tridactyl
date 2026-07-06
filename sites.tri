@@ -8,13 +8,13 @@ command definesearch jsb -d¦ utils.tri.defineSearch(...parseArgs(JS_ARGS))¦
 " │ Containers │
 " ╰────────────╯
 set auconcreatecontainer true
-autocontain -s commbank.com.au Banking
+" autocontain -s commbank.com.au Banking
 
 " ───────────────────────────────────────────────────────────────────────────────
 " ╭────────────────╮
 " │ Aliexpress.com │
 " ╰────────────────╯
-autocontain -s aliexpress.com Shopping
+" autocontain -s aliexpress.com Shopping
 
 command: alibind "Bind key for Aliexpress.com" bindurl aliexpress.com
 command: alibind: "Bind key with description for Aliexpress.com" bindurl: aliexpress.com
@@ -36,8 +36,8 @@ alibind: csS "ali: search (current tab)" : ali_search here
 " ╭────────────╮
 " │ Amazon.com │
 " ╰────────────╯
-autocontain -s amazon.com Shopping
-autocontain -s amazon.com.au Shopping
+" autocontain -s amazon.com Shopping
+" autocontain -s amazon.com.au Shopping
 
 command: amazbind "Bind key for amazon.com" bindurl amazon.com
 command: amazbind: "Bind key with description for amazon.com" bindurl: amazon.com
@@ -114,7 +114,7 @@ bindurl archive.org ctt sitejs -r urls.js ; js csites.archive.toggleToolbarURL()
 " ╭──────────────╮
 " │ Coles.com.au │
 " ╰──────────────╯
-autocontain -s coles.com.au Shopping
+" autocontain -s coles.com.au Shopping
 
 command: colesbind "Bind key for coles.com.au" bindurl coles.com.au
 command: colesbind: "Bind key with description for coles.com.au" bindurl: coles.com.au
@@ -135,7 +135,7 @@ colesbind: cor "Goto Buy Again" opos https://www.coles.com.au/bought-before
 " ╭──────────╮
 " │ Ebay.com │
 " ╰──────────╯
-autocontain -s ebay.com Shopping
+" autocontain -s ebay.com Shopping
 
 command: ebaybind "Bind key for ebay.com" bindurl ebay.com
 command: ebaybind: "Bind key with description for ebay.com" bindurl: ebay.com
@@ -506,7 +506,7 @@ bindurl: tvtropes.org cc "Toggle spoilers" sitejs csites.tvtropes.spoilers()
 " ╭───────────────────╮
 " │ Woolworths.com.au │
 " ╰───────────────────╯
-autocontain -s woolworths.com.au Shopping
+" autocontain -s woolworths.com.au Shopping
 
 command: woolbind "Bind key for woolworths.com.au" bindurl https://www.woolworths.com.au/
 command: woolbind: "Bind key with description for woolworths.com.au" bindurl: https://www.woolworths.com.au/
