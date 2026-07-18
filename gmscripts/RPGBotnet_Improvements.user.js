@@ -2,6 +2,7 @@
 // @name        RPGBot.net Improvements
 // @namespace   https://github.com/troyp
 // @match       https://rpgbot.net/dnd5/*
+// @match       https://rpgbot.net/2024-dnd/*
 // @grant       none
 // @version     1.0
 // @author      Troy Pracy
@@ -9,13 +10,18 @@
 // ==/UserScript==
 
 // Remove
-const removeClasses = ["topad", "shareit", "widget-header"];
-removeClasses.forEach(cls => {
-    [...document.getElementsByClassName(cls)].forEach(e => e.remove());
-});
-const removeSelectors = ["span[id^=ezoic]", "span[class^=ezoic]"];
-removeSelectors.forEach(s => {
-    [...document.querySelectorAll(s)].forEach(e => e.remove());
+const to_remove = [
+    ".topad",
+    ".shareit",
+    ".widget-header",
+    ".article-splash-image",
+    ".humix-universal-js-insert",
+    "span[id^=ezoic]",
+    "span[class^=ezoic]",
+];
+
+to_remove.forEach(sel => {
+    [...document.querySelectorAll(sel)].forEach(e => e.remove());
 });
 
 // Turn item headings into search links on DnDBeyond.com
