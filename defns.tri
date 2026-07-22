@@ -828,8 +828,8 @@ bind: yt, "Yank table to CSV" cujs! hinttable t=>cutils.yank(cutils.table2csv(t)
 
 " | yu -- yank/URL |
 bind: yu<C-h> "(show bindings: yank/URL)" showkeys yu
-bind: yugu "Yank nth parent URL" jsb_count utils.yank(urls.getNthParent(COUNT))
-bind: yugU "Yank nth from root URL" jsb_count utils.yank(urls.fromRoot(COUNT))
+bind: yugu "Yank nth parent URL" js_count cutils.yank(urls.getNthParent(COUNT))
+bind: yugU "Yank nth from root URL" js_count cutils.yank(urls.fromRoot(COUNT))
 bind: yuu "Yank all tab URLs" jsb utils.tab.getUrlList(true).then(p=>yank(p))
 bind: yu3 "Yank URL with fragment [HINTS]" :: cUjs ; hint -c [id],[name] -F e=>cutils.yank(urls.fragmentURL(e))
 

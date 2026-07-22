@@ -729,6 +729,7 @@ var cutils = {
                 "temp": true,
             },
         });
+        if (s instanceof Promise) s = await s;
         /* yank */
         await yank(s);
         /* message? */
