@@ -58,14 +58,18 @@ var utils = {
         return tri.controller.acceptExCmd(cmd);
     },
 
-    message: function(s, opts={}) {
+    message: async function(s, opts={}) {
+        if (s instanceof Promise)
+            s = await s;
         opts = utils.tri.parseOpts(opts, {castBoolean: "cmdline"});
         const s_ = (opts.prefix || "") + s;
         if (opts.temp || opts.duration) {
             const t = opts.duration || 3000;
             fillcmdline_tmp(s_, t);
-        } else if (opts.cmdline) {
+        } else if (opts.nofocus) {
             fillcmdline_nofocus(s_);
+        } else if (opts.cmdline) {
+            fillcmdline(s_);
         } else {
             this.messageBox(s_.split("\n"), opts);
         }
@@ -121,10 +125,16 @@ var utils = {
             lines = lines.split("\n");
         else if (typeof lines !== "object")
             lines = [lines];
-        else if (!Array.isArray(lines)) lines = [
-            String(lines), "",
-            ...Object.getOwnPropertyNames(lines).map(l=>`${l}: \t  ${lines[l]}`)
-        ];
+        else if (!Array.isArray(lines)) {
+            const props = [];
+            Object.getOwnPropertyNames(lines).forEach(l=>{
+                try {
+                    props.push(`${l}: \t  ${lines?.[l]}`);
+                }
+                catch(_) {}
+            });
+            lines = [String(lines), "", ...props];
+        }
         return this.messageBox(lines, opts);
     },
 
@@ -178,7 +188,7 @@ var utils = {
         /* message? */
         if (opts.msg) {
             opts.prefix ??= "Copied" + (opts.cmdline ? ": " : "...\n");
-            this.message(s, opts);
+            this.msg(s, opts);
         }
         return s;
     },
