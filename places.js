@@ -79,9 +79,9 @@ places.bm = {
 places.kw = {
     open: async function(args, opts={where: "related"}) {
         const [kw, ...rest] = utils.tri.parseArgs(args);
-        const searchres = tri.native.run(`${tri.config.get("kwsearch")} -K '${kw}' -- '${shell.singQEscape(rest.join(" "))}'`);
+        const searchres = await tri.native.run(`${tri.config.get("kwsearch")} -K '${kw}' -- '${shell.singQEscape(rest.join(" "))}'`);
         const searchstr = searchres.content;
-        if (searchstr) { utils.tab.oppen(searchstr, opts); }
+        if (searchstr) { utils.tab.open(searchstr, opts); }
         else /* keyword not recognised */ {
             return tri.native.run(
                 `${tri.config.get("kwsearch")} -K '${tri.config.get("defaultSearch")}' -- '${shell.singQEscape([kw].concat(rest).join(" "))}'`
