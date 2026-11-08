@@ -195,6 +195,25 @@ const ja = {
 
     _site: "jacksonsart.com",
 
+    // FIXME: 
+    login: function() {
+        utils.tab.openAndRun(
+            "https://www.jacksonsart.com/en-au/customer/account/login/",
+            async ()=> {
+                await tri.controller.acceptExCmd("js -r personal/personal.js");
+
+                setTimeout(
+                    ()=>{
+                        cutils.setInput("#email", user.email+"----------");
+                        cutils.setInput("#pass", user.passwords.jacksons);
+                        $1("button#send2").click();
+                    },
+                    2000
+                );
+            }
+        );
+    },
+
     openOrder: async function(n=1, where="related") {
         const orderSel = "#my-orders-table>tbody>tr>td.a-center>span>a:first-of-type";
         const cmd = `[...document.querySelectorAll("${orderSel}")][${n}-1].click()`;

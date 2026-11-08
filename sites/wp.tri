@@ -2,18 +2,29 @@
 " ╭───────────────╮
 " │ Wikipedia.org │
 " ╰───────────────╯
-
+command: wpbind "Bind key for Wikipedia.org" bindurl wikipedia.org
+command: wpbind: "Bind key with description for Wikipedia.org" bindurl: wikipedia.org
+command: wpreset "Reset key for Wikipedia.org" reseturl wikipedia.org
 command: wpbdoc "Provide a description on a separate line" js ;
+command: wpshowkeys "(show bindings: wp)" showkeysurl wikipedia.org
 command: wp_search "Search current wikimedia site" jsb -d¦ sites.wp.search(JS_ARGS.join(" ").trim())¦
+
+command wp_js "Run javascript after loading wp.c.js file (default COUNT=1)" cujs -r wp.c.js ; js_count
+command wp_js! "Run javascript after loading wp.c.js file (default COUNT=null)" cujs -r wp.c.js ; js_count!
+
+wpbind: c<C-h> "(show bindings: wp)" wpshowkeys c
+
 
 " Define bind commands for wikipedia.org
 command: wpbind "Bind key for wikipedia, etc" bindurl wikipedia.org
 command: wpbind: "Bind key with description for wikipedia, etc" bindurl: wikipedia.org
 " Load definitions
 source ~/.tridactyl/sites/wp_bindings.tri
+wpbind: ctt "Toggle full width" click .vector-limited-width-toggle
 wpbind: cy "Yank article heading" sitejs csites.wp.yankArticleName()
 wpbind c<C-h> showkeysurl wikipedia.org c
 wpbind ct<C-h> showkeysurl wikipedia.org ct
+wpbind: <Pause> "Pause/Resume play" click button.vjs-play-control[title=Pause],button.vjs-paused
 
 " ╭────────────────╮
 " │ Wiktionary.org │
@@ -36,3 +47,6 @@ command: wpbind: "Bind key with description for wikipedia, etc" bindurl: wikimed
 source ~/.tridactyl/sites/wp_bindings.tri
 wpbind c<C-h> showkeysurl wikimedia.org c
 wpbind ct<C-h> showkeysurl wikimedia.org ct
+
+
+command: wpbind "Bind key for wikipedia, etc" bindurl https://(wikipedia|wiktionary|wikimedia).org

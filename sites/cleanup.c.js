@@ -11,6 +11,10 @@ function cleanup(args=[], opts={}) {
             "header", "footer", "iframe",
             "nav.BlogItem-pagination", "section[id*=comments]", "div.BlogItem-share",
         );
+    } else if (url.match(/https:\/\/www\.animesonglyrics\.com\//)) {
+        /* animesonglyrics.com */
+        keep("#toptitle", "#tablyrics");
+        rmall(".correct");
     } else if (url.match(/https:\/\/bartoszmilewski.com/))  {
         /* bartoszmilewski.com */
         keep("#main");
@@ -37,6 +41,8 @@ function cleanup(args=[], opts={}) {
             e.style.padding = "1em";
             e.style.backgroundColor = "rgba(252, 249, 246, 1)";
         });
+    } else if (url.match(/https:\/\/www\.dndbeyond.com\//)) {
+        keep("#content");
     } else if (url.match(/https?:\/\/dnd5e\.wikidot\.com/)) {
         /* dnd5e.wikidot.com */
         keep(".main-content-wrap");
@@ -53,6 +59,10 @@ function cleanup(args=[], opts={}) {
             rm("h3", /comments/i);
             rm(".columnContainer:has(#comments)");
         }
+    } else if (url.match(/https:\/\/www\.enworld.org\/threads/)) {
+        /* enworld.org */
+        keep(".p-body-header", ".p-body-pageContent>div.block:first-of-type");
+        rmall(".avatar", "nav");
     } else if (url.match(/https:\/\/[^/]+\.fandom\.com\//) || url.match(/https:\/\/[^/]+\.wikia\.com\//)) {
         /* fandom.com */
         /* FIXME */
@@ -79,7 +89,10 @@ function cleanup(args=[], opts={}) {
     } else if (url.match(/https:\/\/forums\.giantitp\.com/)) {
         /* gianttip.com */
         keep("#content");
-        rmall("h2>img", "#above_postlist", "#thread_controls", "#below_postlist", ".navlinks", "#thread_info", ".userinfo img");
+        rmall(
+            "h2>img", "#above_postlist", "#thread_controls", "#below_postlist", ".navlinks", "#thread_info",
+            ".userinfo img", ".after_content img"
+        );
         $1("html").style.background = "white";
         const hd2 = $1("h2");
         hd2.style.fontSize = "150%";
@@ -166,6 +179,21 @@ function cleanup(args=[], opts={}) {
         /* poets.org */
         keep(".card-header", ".card-body");
         rmall(".poem__actions");
+    } else if (url.match("https://www.reddit.com")) {
+        /* reddit */
+        rmall(
+            "reddit-header-large", "#right-sidebar-container", "#left-sidebar-container",
+            ".res-floater-belowNavbar", "span.avatar", "div[slot=commentAvatar]",
+        );
+    } else if (url.match("https://old.reddit.com")) {
+        /* reddit (old style) */
+        cutils.get("a.expand", "[+]").forEach(a=>a.click());    /* expand collapsed comments */
+        keep("div.content");
+        $1("body").style.background = "#fbfbfb";
+        rmall(
+            "div.usertext-edit", "ul.flat-list.buttons",
+            ".thumbnail", "[class ^= 'RES']", ".commentarea .midcol", "a.expand",
+        );
     } else if (url.match("https://rpgbot.net")) {
         /* rpgbot.net */
         keep("article");
@@ -177,6 +205,41 @@ function cleanup(args=[], opts={}) {
         keep("article");
         rmall(".et_post_meta_wrapper>img");
         $1("body").style.margin = "3em";
+    } else if (url.match(/https:\/\/[a-z]+\.stackexchange\.com/) ||
+               url.match(/https:\/\/stackoverflow\.com/) ||
+               url.match(/https:\/\/serverfault\.com/) ||
+               url.match(/https:\/\/superuser\.com/) ||
+               url.match(/https:\/\/askubuntu\.com/) ||
+               url.match(/https:\/\/stackapps\.com/) ||
+               url.match(/https:\/\/mathoverflow\.net/)) {
+        /* stackoverflow / stack exchange */
+        rmall(
+            'script', 'iframe',
+            'header','#sidebar', '.aside-cta', '#left-sidebar',    // header, sidebar, ask a question
+            '#left-sidebar', '.js-bottom-notice',
+            'button', ".js-post-issue",                            // buttons etc
+            '.js-dismissable-hero',                                // join this community banner
+            '.post-taglist', '.special-status',
+            '.js-post-menu',                                       // share, edit links
+            'div:has(> .bounty-link)',
+            '.star-off', '.favoritecount', '#tabs',
+            '#PrinterFriendly',                                    // added-by-userscript
+            '.grid.s-btn-group',
+            '.vt',                                                 //  share-edit-flag
+            '.vote-up-off', '.vote-down-off', '.js-add-link',
+            '#onetrust-consent-sdk', '#onetrust-banner-sdk',
+            '#ot-pc-content', '#onetrust-style',
+            '.adsbox',
+            '.js-consent-banner',                                  // cookie consent dialog
+            '.user-gravatar32', '.-flair',
+            '.bottom-notice', 'form', '#footer', '#feed-link',
+            '.s-modal',
+            '#answers-header>div.answers-subheader>div.flex--item:last-of-type'
+        );
+        $$cls("bounty").forEach(e=>e.parentElement.parentElement.remove());
+        $$cls("post-menu").forEach(e=>e.parentElement.remove());
+        rm(".js-post-menu div.flex--item", "Improve this answer|Edit|Flag");
+        document.body.style.paddingTop='0';
     } else if (url.match(/https:\/\/tabletopbuilds\.com\//)) {
         /* tabletopbuilds.com */
         rmall(

@@ -25,6 +25,7 @@ multi=
 case="-i"
 # output vars
 args=
+iformat="tree"
 oformat=
 oneline=
 yank=
@@ -34,9 +35,10 @@ tempd=`mktemp -d`;
 # ╭─────────╮
 # │ options │
 # ╰─────────╯
-SHORT="a,f:,h,I,J,k,K:,m,o:,p:,r:,R:,s,S,u,w,y,Y,1"
-LONG="append-space,folder:,help,case-sensitive,js-only,keyword-only,find-keyword:,multi-select,output-format:,
-  protocol:,regex:,rofi-filter:,select,select-keyword,url,kw,yank,yank-only,one-line"
+SHORT="a,f:,h,i,I,J,k,K:,m,o:,p:,r:,R:,s,S,u,w,x,y,Y,1"
+LONG="append-space,folder:,help,input-format:,case-sensitive,js-only,keyword-only,find-keyword:,multi-select,
+  output-format:,protocol:,regex:,rofi-filter:,select,select-keyword,url,kw,extract-keywords,yank,yank-only,
+  one-line"
 PARSED=$(getopt -a -n kwsearch --options "$SHORT" --longoptions "$LONG" -- "$@")
 
 eval set -- "$PARSED"
@@ -58,6 +60,9 @@ Options:
   -a     --append-space       appends a space to output
   -f RE  --folder RE          restrict results to folders matching regex RE (jq regex)
   -h     --help               show help
+  -i     --input-format       specify input format
+                                  flat: flat list of bookmarks
+                                  tree: tree of bookmarks, as in firefox bookmarks file
   -I     --case-sensitive     make Rofi case-sensitive
   -J     --js-only            javascript: URI (bookmarklets) only
   -k     --keyword-only       keyword bookmarks only
@@ -75,6 +80,7 @@ Options:
   -S     --select-keyword     choose bookmark keyword with Rofi (implies --keyword-only)
   -u     --url                print URL only (equivalent to `-o url`)
   -w     --kw                 print keyword only (implies --keyword-only, equivalent to `-o kw`)
+  -x     --extract-keywords   extract keyword bookmarks into a file kw.json
   -y     --yank               copy output to clipboard
   -Y     --yank-only          send output to clipboard, no output
   -1     --one-line           display output on a single line
@@ -101,6 +107,11 @@ EOF
         (-S | --select-keyword) kwonly=t; rofi=kw; shift; ;;
         (-u | --url) oformat=url; shift; ;;
         (-w | --kw) oformat=kw; kwonly=t; shift; ;;
+        (-x | --extract-keywords)
+            bmdir="${bmfile%/*}";
+            jq 'recurse(.children[]?) | select(.keyword != null)' "$bmdir"/bookmarks.json > "$bmdir"/kw.json
+            cat kw.json;
+            ;;
         (-y | --yank) yank=t; shift; ;;
         (-Y | --yank-only) yank=only; shift; ;;
         (-1 | --one-line) oneline=t; shift; ;;

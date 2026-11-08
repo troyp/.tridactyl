@@ -34,25 +34,42 @@ const shell = {
 
     singQEscape: function(s) { return s.replace(/'/g, "'\"'\"'"); },
 
-    cmdOnURLFile: async function(cmd, url=tri.contentLocation.href) {
+    cmdOnURLFile: async function(cmd, url=tri.contentLocation.href, opts={}) {
+        opts = utils.tri.parseOpts(opts, {
+            castBoolean: "terminal",
+            nullishDefaults: { stripQueries: true, },
+        });
         if (typeof cmd != "string") cmd = utils.tri.parseArgs(cmd, "string");
         if (!cmd.includes("%f")) cmd += " %f";
+        url ||= tri.contentLocation.href;
+        url = url.replace(/#.*/, "");
+        if (opts.stripQueries) { url = url.replace(/\?.*/, ""); }
+        var fullcmd;
         const localFileRegex = /^file:\/\/([^?#]*)/;
         const localFileMatch = url.match(localFileRegex);
         if (localFileMatch) {
             const localFile = decodeURIComponent(localFileMatch[1]).replace(/ /g, '\\ ');
             const localDir = localFile.replace(/[^/]+\/?$/, "");
-            return tri.native.run(`cd ${localDir}; `+cmd.replace("%f", localFile));
+            fullcmd = `cd ${localDir}; `+cmd.replace("%f", localFile);
         } else {
-            return tri.native.run(`
+            fullcmd = `
                 cd $(mktemp -d /tmp/TRI.XXXXXX);
                 wget '${url}';
                 f=$(echo *);
                 /usr/bin/rename 's/\\.([a-zA-Z0-9]+)[?#][^.]*$/.\\1/' "$f";
                 convert_webp "$f";
                 ${cmd.replace("%f", "*")}
-            `);
+            `;
         }
+        if (opts.terminal) fullcmd = await this.cmdRoxterm(fullcmd, {noexec:true});
+        return opts.noexec ? fullcmd : tri.native.run(fullcmd);
+    },
+
+    runServerAndOpen: async function(runcmd, opts={}) {
+        opts.where ||= "1";
+        const res = await tri.native.run(runcmd);
+        const port = S.maybePrepend(opts.port||res.content.trim(), ":");
+        return utils.tab.openOrSwitch(`http://localhost${port}`, opts.where);
     },
 };
 

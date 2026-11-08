@@ -5,9 +5,9 @@
 
 wpbind: c<C-h> "(show bindings: wp)" wpshowkeys c
 wpbdoc cd "Open page in Wiktionary"
-wpbind cd jsb utils.tab.open(`https://en.wiktionary.org/w/index.php?search=${sites.wp.getTopic()}`, "here")
+wpbind cd jsb utils.tab.open(`${sites.wp.getCorrespondingWiktionaryPage()}`, "here")
 wpbdoc cD "Open page in Wiktionary (adjacent tab)"
-wpbind cD jsb utils.tab.open(`https://en.wiktionary.org/w/index.php?search=${sites.wp.getTopic()}`, "related")
+wpbind cD jsb utils.tab.open(`${sites.wp.getCorrespondingWiktionaryPage()}`, "related")
 wpbdoc ce "Open page in Wikipedia"
 wpbind ce jsb utils.tab.open(`https://en.wikipedia.org/w/index.php?search=${sites.wp.getTopic()}`, "here")
 wpbdoc cE "Open page in Wikipedia (adjacent tab)"
@@ -15,6 +15,7 @@ wpbind cE jsb utils.tab.open(`https://en.wikipedia.org/w/index.php?search=${site
 
 " | cs -- wikimedia/search |
 wpbind: cs<C-h> "(show bindings: wp/search)" wpshowkeys cs
+wpbind: cse "Search for topic with engine" :fill `searchwithengine ${sites.wp.getTopic()}`
 wpbind: csg "Search google for topic" jsb utils.tab.open(`g ${sites.wp.getTopic()}`)
 wpbind: css "Search site" fillcmdline wp_search
 

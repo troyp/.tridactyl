@@ -75,12 +75,13 @@ disneypbind: cm "Mute" cujs click("button.mute-btn")
 " | co -- disneyp/goto |
 disneypbind: co<C-h> "(show bindings: disneyp/goto)" disneypshowkeys co
 disneypbind: cod "Goto Disney" openorswitchc https://www.disneyplus.com/en-gb/brand/disney
+disneypbind: coe "Goto ESPN" openorswitchc https://www.disneyplus.com/en-gb/brand/espn
 disneypbind: coh "Goto Home" openorswitchc https://www.disneyplus.com/en-gb/home
 disneypbind: com "Goto Marvel" openorswitchc https://www.disneyplus.com/en-gb/brand/marvel
 disneypbind: con "Goto National Geographic" openorswitchc https://www.disneyplus.com/en-gb/brand/national-geographic
 disneypbind: cop "Goto Pixar" openorswitchc https://www.disneyplus.com/en-gb/brand/pixar
-disneypbind: cos "Goto Star" openorswitchc https://www.disneyplus.com/en-gb/brand/star
-disneypbind: cow "Goto Star Wars" openorswitchc https://www.disneyplus.com/en-gb/brand/star-wars
+disneypbind: cos "Goto Star Wars" openorswitchc https://www.disneyplus.com/en-gb/brand/star-wars
+disneypbind: cou "Goto Hulu" openorswitchc https://www.disneyplus.com/en-gb/brand/hulu
 
 " | cs -- disneyp/search |
 disneypbind: cs<C-h> "(show bindings: disneyp/search)" disneypshowkeys cs

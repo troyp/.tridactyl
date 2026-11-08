@@ -1,6 +1,7 @@
 " ╭───────────╮
 " │ SITES.tri │
 " ╰───────────╯
+" FIXME
 command definesearch jsb -d¦ utils.tri.defineSearch(...parseArgs(JS_ARGS))¦
 
 " ───────────────────────────────────────────────────────────────────────────────
@@ -329,6 +330,11 @@ command: grshowkeys "(show bindings: gr)" showkeysurl goodreads.com
 command gr_js "Run javascript after loading csites.js file (default COUNT=1)" cujs -r csites.js ; js_count
 command gr_js! "Run javascript after loading csites.js file (default COUNT=null)" cujs -r csites.js ; js_count!
 
+definesearch gr_search https://www.goodreads.com/search?q=%s
+
+grbind: css "Site search (new tab)" : gr_search tab
+grbind: csS "Site search (current tab)" : gr_search here
+
 grbind: c<C-h> "(show bindings: gr)" grshowkeys c
 grbind: coe "Goto editions" cujs $1('button[aria-label="Book details and editions"],a.Button[href^="https://www.goodreads.com/work/editions/"]').click()
 
@@ -339,7 +345,7 @@ grbind: coe "Goto editions" cujs $1('button[aria-label="Book details and edition
 command: googlebind "Bind key for www.google.com" bindurl google.com
 command: googlebind: "Bind key with description for www.google.com" bindurl: google.com
 
-googlebind: f "Open link in current tab [HINT]" jsb hints.follow("-J")
+googlebind: f "Open link in current tab [HINT]" hint -J
 googlebind: F "Open link in new tab [HINT]" hint -Jb a,textarea
 googlebind: gf "Open multiple tabs in background tabs [HINNTS]" hint -qJb
 googlebind: g;s "Focus search box" cujs $1("input[aria-label=Search]").focus()

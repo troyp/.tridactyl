@@ -34,6 +34,7 @@ var yt = {
     },
 
     getTime: function() { return this.player().getCurrentTime(); },
+    goto: function(t) { this.player().seekTo(t); },
     setMark: function(c) {
         const t = this.getTime();
         window[`_tri_yt_reg_${c}`] = t;

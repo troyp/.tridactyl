@@ -30,6 +30,21 @@ artiscreationbind: cH "Repeat pigment search on handprint" :: js "handprint" | :
 artiscreationbind: c/ "Search artiscreation" :fill `${COUNT?"":"tab"}open g site:artiscreation.com`
 artiscreationbind: c<f1> "Pigment table: key to ratings" -js utils.message(artiscreationTableKey)
 
+" ╭────────────────────╮
+" │ ArtistPigments.org │
+" ╰────────────────────╯
+bind: ,r:app "Open artistpigments pigments guide" topos https://artistpigments.org/pigments
+bind: ,r:apb "Open artistpigments: blue" topos https://artispigments.org/pigments#PB
+bind: ,r:ape "Open artistpigments: brown" topos https://artispigments.org/pigments#PB
+bind: ,r:apg "Open artistpigments: green" topos https://artispigments.org/pigments#PG
+bind: ,r:apk "Open artistpigments: black" topos https://artispigments.org/pigments#PBk
+bind: ,r:apm "Open artistpigments: metallic" topos https://artispigments.org/pigments#PM
+bind: ,r:apo "Open artistpigments: orange" topos https://artispigments.org/pigments#PO
+bind: ,r:apr "Open artistpigments: red" topos https://artispigments.org/pigments#PR
+bind: ,r:apv "Open artistpigments: violet" topos https://artispigments.org/pigments#PV
+bind: ,r:apw "Open artistpigments: white" topos https://artispigments.org/pigments#PW
+bind: ,r:apy "Open artistpigments: yellow" topos https://artispigments.org/pigments#PY
+
 " ╭───────────────╮
 " │ Handprint.com │
 " ╰───────────────╯

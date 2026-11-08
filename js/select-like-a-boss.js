@@ -34,14 +34,17 @@
 	};
 	var browser = (function() {
 		var w = typeof InstallTrigger === 'undefined';
-		return {getRangeFromPoint: function(x, y) {
-				if (w) return document.caretRangeFromPoint(x, y);
-				
-				var range = document.createRange();
-				var p = document.caretPositionFromPoint(x, y);
-				range.setStart(p.offsetNode, p.offset);
-				return range;
-			},userSelect: ((w ? '-webkit-' : '-moz-') + 'user-select')}
+		  return {
+          getRangeFromPoint: function(x, y) {
+				      if (w) return document.caretRangeFromPoint(x, y);
+
+				      var range = document.createRange();
+				      var p = document.caretPositionFromPoint(x, y);
+				      range.setStart(p.offsetNode, p.offset);
+				      return range;
+			    },
+          userSelect: ((w ? '-webkit-' : '-moz-') + 'user-select'),
+      };
 	})();
 	var _letUserSelect = (function() {
 		var o = [{p: browser.userSelect,v: 'text'}, {p: 'outline-width',v: 0}];
@@ -61,7 +64,7 @@
 				}
 				n = s = null;
 			}
-		}
+		};
 	})();
 	var _bind = function(evt, bind) {
 		if (bind === undefined)	bind = true;
@@ -86,7 +89,7 @@
 	var s = document.getSelection();
 	var mainMouseDownHandler = function(e) {
 		if (e.which !== 1 || getCurrentAnchor(e.target) === null) return; // LMB on links only
-		
+
 		resetVars();
 		var x = e.clientX;
 		var y = e.clientY;
@@ -99,63 +102,68 @@
 		var rect = n.getBoundingClientRect();
 		movable = {n: n,x: Math.round(rect.left),y: Math.round(rect.top),c: 0};
 		cursor = {x: x, y: y};
-		_bind(['mousemove', 'mouseup', 'dragend', 'dragstart']);
+		_bind(["mousemove", "mouseup", "dragend", "dragstart", "contextmenu", "selectstart", "select"]);
 		_letUserSelect(n);
 	};
 	var D = 3;
 	var K = 0.8;
-	var handlers = {'mousemove': function(e) {
-			if (movable) {
-				if (movable.c++ < 12) {
-					var rect = movable.n.getBoundingClientRect();
-					if (Math.round(rect.left) !== movable.x || Math.round(rect.top) !== movable.y) {
-						_unbind(['mousemove', 'mouseup', 'dragend', 'dragstart', 'click']);
-						_letUserSelect();
-						s.removeAllRanges();
-						return;
-					}
-				}
-				else movable = null;
-			}
-			var x = e.clientX;
-			var y = e.clientY;
-			if (needCreateStartSelection) {
-				s.removeAllRanges();
-				var correct = x > cursor.x ? -2 : 2;
-				var range = browser.getRangeFromPoint(x + correct, y);
-				if (range) {
-					s.addRange(range);
-					needCreateStartSelection = false;
-				}
-			}
-			if (needDetermineUserSelection) {
-				var vx = Math.abs(cursor.x - x);
-				var vy = Math.abs(cursor.y - y);
-				userSelecting = vy === 0 || vx / vy > K;
-				if (vx > D || vy > D) {
-					needDetermineUserSelection = false;
-					needStopClick = true;
-					_bind('click');
-				}
-			}
-			if (userSelecting) {
-				var range = browser.getRangeFromPoint(x, y);
-				if (range) s.extend(range.startContainer, range.startOffset);
-			}
-		},'dragstart': function(e) {
-			_unbind('dragstart');
-			if (userSelecting) return stopEvent(e);
-		},'mouseup': function(e) {
-			_unbind(['mousemove', 'mouseup', 'dragstart', 'dragend']);
-			if (!userSelecting && needStopClick) needStopClick = false;
-			setTimeout(function() {	_unbind('click') }, 111);
-			if (s.type !== 'Range') _letUserSelect();
-		},'dragend': function(e) {
-			_unbind(['dragend', 'mousemove', 'mouseup']);
-		},'click': function(e) {
-			_unbind('click');
-			if (needStopClick) return stopEvent(e);
-		}};
-	
-	document.addEventListener('mousedown', mainMouseDownHandler, true);
+	  var handlers = {
+        'mousemove': function(e) {
+			      if (movable) {
+				        if (movable.c++ < 12) {
+					          var rect = movable.n.getBoundingClientRect();
+					          if (Math.round(rect.left) !== movable.x || Math.round(rect.top) !== movable.y) {
+						            _unbind(['mousemove', 'mouseup', 'dragend', 'dragstart', 'selectstart', 'click']);
+						            _letUserSelect();
+						            s.removeAllRanges();
+						            return;
+					          }
+				        }
+				        else movable = null;
+			      }
+			      var x = e.clientX;
+			      var y = e.clientY;
+			      if (needCreateStartSelection) {
+				        s.removeAllRanges();
+				        var correct = x > cursor.x ? -2 : 2;
+				        var range = browser.getRangeFromPoint(x + correct, y);
+				        if (range) {
+					          s.addRange(range);
+					          needCreateStartSelection = false;
+				        }
+			      }
+			      if (needDetermineUserSelection) {
+				        var vx = Math.abs(cursor.x - x);
+				        var vy = Math.abs(cursor.y - y);
+				        userSelecting = vy === 0 || vx / vy > K;
+				        if (vx > D || vy > D) {
+					          needDetermineUserSelection = false;
+					          needStopClick = true;
+					          _bind('click');
+				        }
+			      }
+			      if (userSelecting) {
+				        var range = browser.getRangeFromPoint(x, y);
+				        if (range) s.extend(range.startContainer, range.startOffset);
+			      }
+		    },
+        'dragstart': function(e) {
+			      _unbind('dragstart');
+			      return userSelecting && stopEvent(e);
+		    },
+        'mouseup': function(e) {
+			      _unbind(['mousemove', 'mouseup', 'dragstart', 'dragend']);
+			      if (!userSelecting && needStopClick) needStopClick = false;
+			      setTimeout(function() {	_unbind('click'); }, 111);
+			      if (s.type !== 'Range') _letUserSelect();
+		    },
+        'dragend': function(e) {
+			      _unbind(['dragend', 'mousemove', 'mouseup']);
+		    },
+        'click': function(e) {
+			      _unbind('click');
+			      return needStopClick && stopEvent(e);
+		    }
+    };
+	  document.addEventListener('mousedown', mainMouseDownHandler, true);
 })();

@@ -1,0 +1,9 @@
+https://stackoverflow.com/questions/187619/is-there-a-javascript-solution-to-generating-a-table-of-contents-for-a-page#toc8
+https://github.com/matthewkastor/html-table-of-contents
+https://www.kryogenix.org/code/browser/generated-toc/
+https://www.kryogenix.org/code/browser/generated-toc/generated_toc.js
+https://gist.github.com/CarsonSlovoka/bf7cd5a172c24e89fbe31915776b73e5
+https://stackoverflow.com/questions/187619/is-there-a-javascript-solution-to-generating-a-table-of-contents-for-a-page/69260236#69260236
+https://www.cssscript.com/basic-table-of-contents-generator/
+https://enzedonline.com/en/tech-blog/use-javascript-to-add-a-dynamic-table-of-contents-to-your-pages/
+https://tscanlin.github.io/tocbot/

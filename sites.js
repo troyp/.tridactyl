@@ -1,11 +1,12 @@
 var sites = {
     load: async function(module) {
         try {
-            source(`~/.tridactyl/sites/${module}.tri`);
+            await source(`~/.tridactyl/sites/${module}.tri`);
         } catch(e) {};
         try {
-            jsb("-r", `sites/${module}.js`);
+            await jsb("-r", `sites/${module}.js`);
         } catch(e) {};
+        return utils.message(`Loaded ${module}`, true);
     },
 
     removeSite: async function(url, mode="normal") {
@@ -19,11 +20,23 @@ var sites = {
             "visual": "visualmaps",
             "browser": "browsermaps",
         };
-        const subconfigs = tri.config.USERCONFIG.subconfigs;
-        const subconfig = subconfigs[url][modemaps[mode]];
+        const subconfigs = await tri.config.USERCONFIG.subconfigs;
+        // const subconfig = subconfigs[url][modemaps[mode]];
+        const subconfig = subconfigs[url].nmaps;
         for (const k in subconfig)
-            tri.controller.acceptExCmd(`reseturl ${url} --mode=${mode} ${k}`);
+            // tri.controller.acceptExCmd(`reseturl ${url} --mode=${mode} ${k}`);
+            utils.message(`reseturl ${url} --mode=${mode} ${k}`);
         return subconfig;
+    },
+
+    search: async function(s, template, opts={}) {
+        s = utils.tri.parseArgs(s, "string");
+        opts = utils.tri.parseOpts(opts, {
+            castString: "where",
+            defaults: {where: "related",},
+        });
+        if (opts.ignorecase) s = s.toLowerCase();
+        return utils.tab.open(template.replace("${s}", s), opts.where);
     },
 
     gh: {
@@ -241,6 +254,15 @@ var sites = {
             });
         },
 
+        /* TODO: use regexes in these functions rather than parseTerms
+         * parseTerms can easily break js commands, where double quote usage
+         * doesn't follow parseTerms conventions (delimiting quote has adjacent
+         * space/newline)
+         * example:
+         *   sebind: csd "Save draft answer" cujs cutils.saveText(".wmd-input", null, "value")
+         *   gives error: words[i] is undefined
+         *   (since of the quotes in the definition, only one has an adjacent space)
+         */
         bind: async function(...args) {
             args = utils.tri.parseTerms(args);
             const [mode, keys, ...excmd] = args;
@@ -295,14 +317,28 @@ var sites = {
             const q = k => url.searchParams.get(k);
             var topic = null;
             if (url.pathname == "/w/index.php") {
-                if  (q("title").match(/Special(:|%3A)Search/))
+                if  (q("title")?.match?.(/Special(:|%3A)Search/))
                     topic = q("search");
                 else if (q("action"))
                     topic = q("title");
+                else topic = q("search");
             } else if (url.pathname.startsWith("/wiki/")) {
                 topic = url.pathname.match(/\/wiki\/([A-Za-z]+:)?(.*)/)?.[2];
             }
             return decodeURIComponent(topic?.replace(/_/g, " "));
+        },
+
+        getTopicUnqualified: function(url=tri.contentLocation) {
+            const topic = this.getTopic(url);
+            return topic.replace(/ \(.*\)$/, "");
+        },
+
+        getCorrespondingWiktionaryPage: function(url=tri.contentLocation) {
+            return `https://en.wiktionary.org/w/index.php?search=${this.getTopicUnqualified(url)}`;
+        },
+
+        getCorrespondingWikipediaPage: function(url=tri.contentLocation) {
+            return `https://en.wikipedia.org/w/index.php?search=${this.getTopic(url)}`;
         },
 
         search: function(s, opts={}) {

@@ -118,6 +118,17 @@ var utils = {
         return s;
     },
 
+    mktemp: async function(template, opts={}) {
+        opts = utils.tri.parseOpts(opts, { castBoolean: "dir", });
+        const cmd = opts.dir
+              ? `mktemp -d ${template}`
+              : `mktemp ${template}`;
+        const res = await tri.native.run(cmd);
+        if (res.code==0) {
+            return res.content.trim();
+        } else return null;
+    },
+
     msg: async function(lines, opts={}) {
         if (lines instanceof Promise)
             lines = await lines;
@@ -176,6 +187,16 @@ var utils = {
         const cmd = `${inputcmd} ${tri.config.get("rofi")} -dmenu ${rofithemeopt} -format ${opts.format} -p "${prompt}" ${dmenuOpts}`;
         const res = await tri.native.run(cmd);
         return res?.content.trim().split("\n");
+    },
+
+    store: async function(...args) {
+        const [op, listid, ...data] = parseArgs(args);
+        const s = data.join(" ");
+        switch (op) {
+            case put:
+                tri.native.run(`echo "${listid} ${s}" >> ~/.tridactyl/data/_lists.txt`);
+                tri.config.set("_lists", listid, key, desc);
+        }
     },
 
     yank: function(s, opts={}) {
@@ -250,6 +271,14 @@ utils.tab = {
         return ( await browser.tabs.query(opts) );
     },
 
+    getUrlList: async function(opts={}) {
+        opts = utils.tri.parseOpts(opts, { castBoolean: "tostring" });
+        const alltabs = await this.getAll();
+        const allurls = alltabs.map(t=>t.url);
+        if (opts.tostring) return allurls.join("\n");
+        else return allurls;
+    },
+
     getAlternate: async function(n=1) {
         n = parseInt(n);
         const sorted = await this.sortedByAccess();
@@ -317,7 +346,7 @@ utils.tab = {
      */
     open: async function(url, opts={}) {
         if (url instanceof Promise) { url = await url; }
-        url = String(url);
+        if (url?.href) url = url.href;
         opts = utils.tri.parseOpts(opts, {castString: "where", castNumber: "where"});
         if (opts.where === "tabopen" || opts.where === "tab") opts.where = tri.config.USERCONFIG.tabopenpos;
         if (opts.where === "middleclick") opts.where = tri.config.USERCONFIG.relatedopenpos;
@@ -414,7 +443,7 @@ utils.tab = {
             }
         } else { /* new tab */
             if (opts.useNative) {
-                await tri.native.run(`firefox --new-tab ${url}`);
+                await exclaim(`firefox --new-tab ${url}`);
             } else {
                 const t = await tabopen(...url.split(" "));
             }
@@ -537,6 +566,15 @@ utils.tab = {
         return this.openOrSwitch(url, where);
     },
 
+    openHTMLStr: async function(s, opts={}) {
+        s = s.replace(/'/g, "\\'");
+        const w = browser.windows.create({url:"http://localhost:8721/blank.html",type:"popup"});
+        w.then(w=>w.write(s));
+
+        const t = await this.open("http://localhost:8721/blank.html", opts);
+        browser.tabs.executeScript(t.id, {code: `document.write('${s}')`});
+    },
+
     ordstrToIndex: async function(n) {
         const N = await this.getN();
         switch (n) {
@@ -607,6 +645,20 @@ utils.tab = {
         return "TODO";
     },
 
+    removeAdjacentMatching: async function(test, opts={}) {
+        const url = tri.contentLocation;
+        const currentTab = await this.active();
+        const N = this.getN();
+        const toClose = [];
+        if (!opts.excludeCurrent && test(currentTab)) toClose.append(currentTab);
+        for (i=currentTab.index; i>=0 && !test(this.get(i+1)); ++i) {
+            toClose.append(this.get(i+1));
+        }
+        for (i=currentTab.index+1; i<N && !test(this.get(i+1)); ++i) {
+            toClose.append(this.get(i+1));
+        }
+    },
+
     removeHighlighted: async function() {
         return this.getHighlighted().then(tt=>tt.map(t=>browser.tabs.remove(t.id)));
     },
@@ -653,7 +705,7 @@ utils.tab = {
         const indexes = await this.rofiChoose(opts);
         const N = await this.getN();
         const nPinned = (await this.getPinned()).length;
-        const pinnedIndexes = tri.R.range(0, nPinned);
+        // const pinnedIndexes = tri.R.range(0, nPinned);
         if (opts.invert && indexes.length==0) return;
         const rmindexes = opts.invert
               ? tri.R.difference(tri.R.range(nPinned, N), indexes)
@@ -709,6 +761,19 @@ utils.tab = {
         }
         selected.forEach(async tab => await browser.tabs.update(tab.id, {highlighted: true }));
         return selected;
+    },
+
+    search: async function(urlTemplate, s, opts) {
+        s = utils.tri.parseArgs(s, "str");
+        opts = utils.tri.parseOpts(
+            opts, {
+                defaults: { sep: "%20", },
+                castString: "sep",
+            });
+        const urlExpr = urlTemplate.replace("%s", args.join(opts.sep).trim());
+        const excmd = "jsb -d¦ tri.controller.acceptExCmd(`openorsummon_ ${JS_ARGS[1]} "+urlExpr+"`)¦";
+        return command(cmdName, excmd);
+
     },
 
     sortedByAccess: async function() {
@@ -902,6 +967,16 @@ utils.tri = {
         const N = hist.length;
         const cmds = ns.map(n=>hist[N-n]);
         return utils.yank(cmds.join("\n"));
+    },
+
+    search: async function(s, template, opts={}) {
+        s = utils.tri.parseArgs(s, "string");
+        opts = utils.tri.parseOpts(opts, {
+            castString: "where",
+            defaults: {where: "related",},
+        });
+        if (opts.ignorecase) s = s.toLowerCase();
+        return utils.tab.openOrSummon(template.replace("${s}", s), opts.where);
     },
 
     cmdYankHistoryLastN: function(n) {
@@ -1123,6 +1198,9 @@ utils.tri = {
     },
 
     /** options.castString:               if a string is passed for opts rather than an array, it
+     *                                    represents the value of the property opts[options.castString].
+     *  options.defaults.key=val:         if key if falsey, set to value
+     *  options.nullishDefaults.key=val:  if key is nullish, set to value
      */
     parseOpts: function(rawopts, options={}) {
         /* cast opts */

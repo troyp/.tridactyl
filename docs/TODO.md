@@ -1,7 +1,14 @@
 # notation
 * `Ⓟ`: port from .pentadactylrc
 
+# refactoring
+* Rename cutils.js, csites.js -> utils.c.js, sites.c.js
+
 # commands/bindings
+* add "toggle" bindings to modify subsequent keybinding
+    - eg. "current-tab" toggle to open in current tab rather than new tab
+    - set global variable with date... then command can check if date is <2 seconds old (eg)?
+* register commands `:reg` `:setreg` (read/write `tri.config.USERCONFIG._reg`)
 * url/domain yanking **Ⓟ**
 * tab removal **Ⓟ**
     - bdd binding
@@ -28,6 +35,7 @@
     * Otherwise, affects the following block element.
 * color conversion rgb <-> hex
 * cycle-by-selector: jump to next matching selector on page (or back to first if at end)
+* flip: `flip cmd n arg` executes `cmd arg n`
 
 # sites
 ## youtube

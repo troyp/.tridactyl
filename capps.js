@@ -4,9 +4,21 @@
 
 var capps = {
 
+    qrcode: function(s=window.location.href) {
+        const outf = "/home/troy/.tridactyl/temp.png";
+        
+    },
+
     sunriseSunset: function(lat, long) {
         const times = SunCalc.getTimes(new Date(), lat, long);
-        return [times.sunrise, times.sunset].map(t=>t.toTimeString());
+        // return [times.sunrise, times.sunset].map(t=>t.toTimeString());
+        return [times.dawn, times.dusk].map(t=>t.toTimeString());
+    },
+
+    showSunriseSunset: async function(cmdline=true) {
+        const [sunrise, sunset] = capps.sunriseSunset(...user.latlong);
+        const s = `SUNRISE: ${sunrise}\t\nSUNSET: ${sunset}`;
+        cutils.message(s, cmdline);
     },
 
     toggleCrosshair: function() {

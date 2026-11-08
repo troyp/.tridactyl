@@ -14,11 +14,15 @@ const hints = {
         hint(switches, "-c", selectors.join(","));
     },
 
+    selectors: function(extraSelectors="") {
+        return tri.config.get("hinttags.default").concat(extraSelectors).join(",");
+    },
+
 };
 
 tri.config.set(
     "hinttags.default", [
-        "input:not([type=hidden]):not([disabled])",
+        // "input:not([type=hidden]):not([disabled])",
         "a",
         "area",
         "button",
@@ -35,24 +39,24 @@ tri.config.set(
         "[onmousedown]",
         "[onmouseup]",
         "[oncommand]",
-        "[role='link']",
-        "[role='button']",
-        "[role='checkbox']",
-        "[role='combobox']",
-        "[role='listbox']",
-        "[role='listitem']",
-        "[role='menuitem']",
-        "[role='menuitemcheckbox']",
-        "[role='menuitemradio']",
-        "[role='option']",
-        "[role='radio']",
-        "[role='scrollbar']",
-        "[role='slider']",
-        "[role='spinbutton']",
-        "[role='tab']",
-        "[role='textbox']",
-        "[role='treeitem']",
-        "[class*='button']",
+        "[role=link]",
+        "[role=button]",
+        "[role=checkbox]",
+        "[role=combobox]",
+        "[role=listbox]",
+        "[role=listitem]",
+        "[role=menuitem]",
+        "[role=menuitemcheckbox]",
+        "[role=menuitemradio]",
+        "[role=option]",
+        "[role=radio]",
+        "[role=scrollbar]",
+        "[role=slider]",
+        "[role=spinbutton]",
+        "[role=tab]",
+        "[role=textbox]",
+        "[role=treeitem]",
+        "[class*=button]",
         "[tabindex]",
     ],
 );

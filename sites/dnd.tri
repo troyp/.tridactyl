@@ -111,13 +111,14 @@ dndbbind: cor "Goto rpgbot.net" toposu! https://rpgbot.net/dnd5/
 dndbbind: cos "Goto dnd-spells.com" toposu! https://www.dnd-spells.com/spells
 dndbbind: cot "Goto tabletopbuilds.com" toposu https://tabletopbuilds.com
 dndbbind: cow "Goto dnd5e.wikidot.com" toposu! http://dnd5e.wikidot.com/
+dndbbind: coW "Goto dnd2024e.wikidot.com" toposu! http://dnd2024.wikidot.com/
 dndbbind: co= "Goto DPR calculator" :exec `dndcalc${COUNT?"!":""}`
 
 " | cr -- dndb/rules |
 dndbbind: cr<C-h> "(show bindings: dndb/rules)" dndbshowkeys cr
 dndbbind: crf "Goto Feats" toposu! https://www.dndbeyond.com/feats
 dndbbind: cri "Goto Magic Items" toposu! https://www.dndbeyond.com/magic-items
-dndbbind: crr "Goto Races" toposu! https://www.dndbeyond.com/races
+dndbbind: crr "Goto Species" toposu! https://www.dndbeyond.com/species
 dndbbind: crv "Goto Vehices" toposu! https://www.dndbeyond.com/vehicles
 
 " | crb -- dndb/rules/backgrounds |
@@ -373,12 +374,30 @@ command: dnddotreset "Reset key for DnD5e.wikidot" reseturl dnd5e.wikidot.com
 command: dnddotbdoc "Provide a description on a separate line" js ;
 command: dnddotshowkeys "(show bindings: dnddot)" showkeysurl dnd5e.wikidot.com
 
-command dnddot_js "Run javascript after loading dnd.c.js file (default COUNT=1)" cujs -r dnd.c.js ; js_count
-command dnddot_js! "Run javascript after loading dnd.c.js file (default COUNT=null)" cujs -r dnd.c.js ; js_count!
+definesearch dnddot_googlesearch https://www.google.com.au/search?q=site%3Adnd5e.wikidot.com%20%s
 
 dnddotbind: c<C-h> "(show bindings: dnddot)" dnddotshowkeys c
 
 dnddotbind: cc "Yank content" yankfirst .main-content
+dnddotbind: css "Search DnD5e.wikidot.com with Google" :fill `dnddot_googlesearch ${COUNT?"here":"tab"}`
+
+" ╭─────────────────╮
+" │ DnD2024.wikidot │
+" ╰─────────────────╯
+
+command: dnddottbind "Bind key for DnD2024.wikidot" bindurl dnd2024.wikidot.com
+command: dnddottbind: "Bind key with description for DnD2024.wikidot" bindurl: dnd2024.wikidot.com
+command: dnddottreset "Reset key for DnD2024.wikidot" reseturl dnd2024.wikidot.com
+command: dnddottbdoc "Provide a description on a separate line" js ;
+command: dnddottshowkeys "(show bindings: dnddot)" showkeysurl dnd2024.wikidot.com
+
+definesearch dnddott_googlesearch https://www.google.com.au/search?q=site%3Adnd2024.wikidot.com%20%s
+
+dnddottbind: cc "Yank content" yankfirst .main-content
+dnddottbind: css "Search DnD2024.wikidot.com with Google" :fill `dnddott_googlesearch ${COUNT?"here":"tab"}`
+dnddottbind: c<Space> "Toggle show/hide blocks" cujs $$("a.collapsible-block-link").forEach(a=>a.click())
+dnddottbind: c= "Show all blocks" cujs $$t("a.collapsible-block-link", "show").forEach(a=>a.click())
+dnddottbind: c- "Hide all blocks" cujs $$t("a.collapsible-block-link", "hide").forEach(a=>a.click())
 
 " ───────────────────────────────────────────────────────────────────────────────
 " ╭────────────╮

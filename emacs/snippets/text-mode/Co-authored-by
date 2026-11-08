@@ -1,0 +1,6 @@
+# -*- mode: snippet -*-
+# name: Co-authored by:
+# key: coauth
+# --
+
+Co-authored-by: $1 <$2@$3>

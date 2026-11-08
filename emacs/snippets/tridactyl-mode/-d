@@ -1,0 +1,5 @@
+# -*- mode: snippet -*-
+# name: command ... -d¦ ...¦
+# key: -d
+# --
+-d¦ $0¦

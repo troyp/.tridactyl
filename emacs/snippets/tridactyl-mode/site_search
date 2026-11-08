@@ -1,0 +1,8 @@
+# -*- mode: snippet -*-
+# name: site search
+# key: sitesearch
+# --
+definesearch $1_search $3 ${3: }
+
+$1bind: css "Site search (new tab)" : $1_search tab
+$1bind: csS "Site search (current tab)" : $1_search here

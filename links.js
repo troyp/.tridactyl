@@ -95,8 +95,32 @@ const links = {
 
     selected: () => [...cutils.getSelectionDOM().links],
 
+    show: function() {
+        const title = `LINKS: ${window.location.href}`;
+        var linkHTML = "";
+        for (const link of document.links) {
+            linkHTML += link.outerHTML + "<br>";
+        }
+        linkHTML = linkHTML.replace(/"/g, "\\\"");
+        const newDoc = `<html><head><title>${title}</title></head><body>${linkHTML}</body></html>`;
+        alert(newDoc);
+        // return tri.excmds.jsb(`utils.tab.open('http://localhost')`);
+        // return tri.excmds.jsb(`utils.tab.openAndRun('http://localhost', "document.write('${newDoc}')", "related")`);
+        return tri.excmds.jsb(`utils.tab.openAndRun('http://localhost', ()=>document.write("${newDoc}"))`);
+        // const w = window.open("", title);
+        // w.document.write(newDoc);
+    },
+
+    s: function() {
+        jsb(`openAndRun('about:blank', ()=>document.write(${html}))`);
+        tri.excmds.open(`javascript:const title = 'LINKS: ${window.location.href}'; var linkHTML = ""; for (const link of document.links) {linkHTML += "<a href=${link.href}>${link.href}</a><br>";} const newDoc = '<html><head><title>${title}</title></head><body>${linkHTML}</body></html>'; const w = window.open("", title); w.document.write(newDoc)`);
+
+    },
+
     yankAll: function() { return cutils.yank([...document.links].map(e=>e.href).join("\n")); },
 
     yankSelected: function() { return cutils.yank(this.selected().map(e=>e.href).join("\n")); },
 
 };
+
+window.links = links;

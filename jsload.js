@@ -21,7 +21,7 @@ const jsload = async function (opstr="") {
     if (opstr.includes("a")) await tri.excmds.js("-r", "capps.js");
     if (opstr.includes("c")) await tri.excmds.js("-r", "csites.js");
     if (opstr.includes("l")) await tri.excmds.js("-r", "links.js");
-    if (opstr.includes("p")) await tri.excmds.js("-r", "js/sprintf.js");
+    if (opstr.includes("p")) await tri.excmds.js("-r", "sprintf.js");
     if (opstr.includes("s")) await tri.excmds.js("-r", "shell.js");
     if (opstr.includes("S")) await tri.excmds.js("-r", "S.js");
     if (opstr.includes("u")) await tri.excmds.js("-r", "cutils.js");

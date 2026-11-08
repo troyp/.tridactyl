@@ -104,6 +104,61 @@ var cutils = {
         return elems.filter(e=>e[opts.textProperty].match(text));
     },
 
+    between: function(start, end, includeStart, includeEnd, limit) {
+        let selected = [];
+        let node = includeStart ? start : this.nextElement(start);
+        while (node) {
+            if (node==end) {
+                if (includeEnd) { selected.push(node); };
+                break;
+            } else if (node.contains(end)) {
+                if (isOnFinalBranch(end, node)) {
+                    selected.push(node);
+                    if (limit && selected.length>limit) break;
+                }
+            } else if (includeStart || !node.contains(start)) {
+                selected.push(node);
+                if (limit && selected.length>limit) break;
+            }
+            node = this.nextNode(node);
+        }
+        return selected;
+    },
+
+    isOnFinalBranch(node, root) {
+        let parent = node.parentNode;
+        if (node == root) return true;
+        else if (parent.lastChild == node) return isOnFinalBranch(parent, root);
+        else return false;
+    },
+
+    nextNode: function(node, childrenVisited=false) {
+        if ((!childrenVisited && node.firstChild)) { return node.firstChild; }
+        if ((node.nextSibling)) { return node.nextSibling; }
+        else { return this.nextNode(node.parentNode, true); }
+    },
+
+    nextElement: function(node, childrenVisited=false) {
+        if ((!childrenVisited && node.firstElementChild)) { return node.firstElementChild; }
+        if ((node.nextElementSibling)) { return node.nextElementSibling; }
+        else { return this.nextNode(node.parentElement, true); }
+    },
+
+    traverse: function(initial, final_p, inclusive=true, limit) {
+        let selected = [];
+        let node = initial;
+        while (node) {
+            if (final_p(node)) {
+                if (inclusive) { selected.push(node); };
+                break;
+            }
+            selected.push(node);
+            if (limit && selected.length>limit) break;
+            node = this.nextNode(node);
+        }
+        return selected;
+    },
+
     /* eg. blink($1("#btn1"), "style.backgroundColor", "red", 2000) */
     blink: function(elt, prop, val, t=500) {
         elt = $1(elt);
@@ -122,6 +177,7 @@ var cutils = {
     click: function(selector, opts={}) {
         if (selector instanceof Node) return selector.click();
         else {
+            opts = parseOpts(opts, cutils.get_opts_parsing_dict);
             opts.firstMatch = !opts.all;
             delete opts.all;
             const elts = cutils.get(selector, opts);
@@ -143,6 +199,12 @@ var cutils = {
     },
 
     clickall: (selector, opts={}) => cutils.click(selector, {...opts, all:true}),
+
+    clickChosen: async function(input, opts={}) {
+        if (typeof input == "string") { input = this.get(input, opts); }
+        const i = await cutils.select(input.map(e=>e.textContent.trim()), "i");
+        return input[i].click();
+    },
 
     extractTblCols: function(table, columns, opts={}) {
         var output = "";
@@ -209,7 +271,16 @@ var cutils = {
      *    opts.match:         a regex or string that selected elements must match;
      *    opts.textProperty   property that opts.match tests against (default: "innertext")
      *    opts.returnParent   return the parents (or nth ancestors) of the matched elements
+     *  Note: get_opts_parsing_dict is a dict of options for parsing the options arg to get() and similar fns
      */
+    get_opts_parsing_dict: {
+        castNode: "context",
+        castString: "match",
+        castRegExp: "match",
+        castFunction: "filter",
+        castArrayToBooleanOpts: true,
+        defaults: { "textProperty": "innerText", },
+    },
     get: function(selector, opts={}) {
         /* selector */
         selector = [selector].flat(1).join(",");
@@ -418,10 +489,14 @@ var cutils = {
             const match = t.match(/[Hh](\d)/);
             if (match) {
                 const n = parseInt(match[1]);
-                return `${t}: ${"──".repeat(n-base)}`;
+                const dash = (n>=base) ? "──".repeat(n-base) : "";
+                return `${t}: ${dash}`;
             } else return `${t}:`;
         }
-        const tableHeadingDescripts = tableHeadings.map(h=>`${indent(h.tagName)} ${h.textContent.trim()}`);
+        function strip(s) { return s.trim().replace(/ *\n */g, " "); }
+        const tableHeadingDescripts = opts.indentHeadings
+              ? tableHeadings.map(h=>`${indent(h.tagName)} ${strip(h.textContent)}`)
+              : tableHeadings.map(h=>`${h.tagName}: ${strip(h.textContent)}`);
         const selectedIdx = await cutils.select(tableHeadingDescripts, {format: "i"});
         const selected = tableHeadings[selectedIdx];
         selected?.scrollIntoView();
@@ -430,8 +505,15 @@ var cutils = {
 
     keep: (...selectors) => cutils.isolate(selectors),
 
+    loadStylesheet: function(src) {
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = src;
+        return document.head.appendChild(link);
+    },
+
     message: async function(s, opts={}) {
-        opts = cutils.tri.parseOpts(opts, {castBoolean: "cmdline"});
+        opts = cutils.tri.parseOpts(opts, {castBoolean: "temp"});
         if (s instanceof Promise) s = await s;
         const s_ = (opts.prefix || "") + s;
         /* alert("MESSAGE() OPTS: " + JSON.stringify(opts)); */
@@ -446,6 +528,10 @@ var cutils = {
             alert(s_);
         }
         return s;
+    },
+
+    promisify: function(x) {
+        return new Promise((resolve, reject) => resolve(x));
     },
 
     /*  OBJ, PROP1.PROP2...PROPN -> [OBJ.PROP1...PROPN-1, PROPN]
@@ -695,7 +781,7 @@ var cutils = {
     },
 
     yanknthby: function(selector, n=1, opts={}) {
-        n = parseInt(n);
+        n = parseInt(n||1);
         const elts = cutils.get(selector, opts);
         const text = elts?.[n]?.innerText;
         return text!==null && cutils.yank(text);
@@ -762,7 +848,7 @@ var cutils = {
             `hint -c ${selectors} ${opts.switches} -F ${callback}`);
     },
 
-    yankinput: async function(selectors="input", opts={switches:"-J"}) {
+    yankinput: async function(selectors="input,textarea", opts={switches:"-J"}) {
         selectors ||= "input"; opts.switches ||= "";
         return tri.controller.acceptExCmd(
             `hint -c ${selectors} ${opts.switches} -F e=>cutils.yank(e.value.trim())`);
@@ -771,6 +857,7 @@ var cutils = {
     yankjs: function(expr) { return this.yank(eval(expr)); },
     yankjsWr: function(args) { return this.yankjs(cutils.tri.parseArgs(args, "string")); },
 
+    /* FIXME: */
     yankf: async function(fstr, ...rest) {
         const opts = typeof rest.at(-1) == "object"
               ? rest.pop()
@@ -793,6 +880,17 @@ var cutils = {
     isArrayConvertible: x => cutils.isIterable(x) || cutils.isArraylike(x),
     isElement: x => x instanceof Node && x.nodeType == Node.ELEMENT_NODE,
     ownprops: function(x) { return Object.getOwnPropertyNames(x); },
+    randint: function(n) { return Math.floor(n*Math.random()); },
+    randk: function(n, k) {
+        if (k > n) return null;
+        const choices = new Set();
+        let i;
+        while (len(choices) < k) {
+            i = randint(n);
+            choices.add(i);
+        }
+        return [...choices];
+    },
 
     // ╭──────────────────────╮
     // │ conversion functions │
@@ -874,6 +972,10 @@ cutils.css = {
         return markInst.unmark(opts);
     },
 
+    hlBorder: function(id) {
+        return cutils.css.toggleOrCreate("hlborder", [".tri_hl_border", {border: "solid 2px red"}]);
+    },
+
     show: function(id) {
         alert(this.text(id));
     },
@@ -934,6 +1036,9 @@ cutils.img = {
 // ╰─────────────────────────────────────────────────╯
 
 cutils.mod = {
+    /* collapse everything between adjacent headings */
+    collapseSection: async function(heading) {},
+
     /* Turn HEADING into a collapsible `details` element, containing CONTENT */
     makeCollapsible: async function(content, heading, opts={}) {
         opts = cutils.tri.parseOpts(opts, {
@@ -961,6 +1066,18 @@ cutils.mod = {
             }
         }
         if (opts.bg) { content.style.backgroundColor = opts.bg; }
+    },
+
+    scaleElt: async function(elt, scaleFactor=1) {
+        /* TODO: handle elements with different X/Y scaling */
+        const scaleRegex = /scale\(([01].[0-9]+)\)/;
+        const match = elt.style.transform.match(scaleRegex);
+        if (match) {
+            const currScale = Number(match[1]);
+            elt.style.transform = elt.style.transform.replace(scaleRegex, `scale(${currScale*scaleFactor})`);
+        } else {
+            elt.style.transform = elt.style.transform.concat(" ", `scale(${scaleFactor})`);
+        }
     },
 
     /* Wrap element in a wrapper element */
@@ -1057,6 +1174,12 @@ cutils.tri = {
         const countElem = hasCount && args.pop();
         const count = countElem ? parseInt(countElem) : opts.defaultCount;
         return [this.parseArgs(args, opts), count];
+    },
+
+    /** convert args to a string for interpretation by eval() */
+    parseExpr: function(args, opts={}) {
+        const argstr = this.parseArgs(args, {type: "string", ...opts});
+        return argstr.replace(/ OR |‖/g, " || ").replace(/⊕/g, "|").replace(/；/g, ";");
     },
 
     /** options.castString:               if a string is passed for opts rather than an array, it

@@ -7,6 +7,8 @@
 " ╭──────────────────────────────────╮
 " │ Bind with documentation commands │
 " ╰──────────────────────────────────╯
+" Note: to remove all configuration for a site (including bindings), use
+"     tri.config.unset("subconfigs", url)
 command: bind: "bind with description" docdef bind
 command bdoc docset bind
 commdoc docbindmode "bind for mode with description"
@@ -27,16 +29,27 @@ command: bindurl: "bindurl with description" jsb -d¦ utils.tri.docBindUrl(JS_AR
 " │ Browser-mode keybindings │
 " ╰──────────────────────────╯
 bind --mode=browser <A-,> tabswitchprev
-bind --mode=browser <AS-,> tabswitchprev!
+bind --mode=browser <A-.> tabswitchprev!
+" bind --mode=browser <AC-,> tabswitchprev!
+
 " available after changing FF accelerator key to another value via `setpref ui.key.accelKey`
 " see https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key/Key_Values#modifier_keys
 bind --mode=browser <C-n> xdo key Down
 bind --mode=browser <C-p> xdo key Up
+"
+" escapehatch
+unbind --mode=browser <C-,>
+bind --mode=browser <AC-,> escapehatch
+" note: Firefox has an <AC-z> shortcut to fully open/close (not just collapse) the sidebar
+"       Using this twice can be used instead of :escapehatch.
+"
+bind --mode=browser <C-s> sidebartoggle
 " restore Ctrl- based shortcuts removed by setting accelerator to Alt-
 bind --mode=browser <C-r> reloadhard
 bind --mode=browser <C-w> tabclose
 " toggle reader mode
-bind --mode=browser <AS-r> jsb browser.tabs.toggleReaderMode()
+" bind --mode=browser <AC-r> jsb browser.tabs.toggleReaderMode()
+bind --mode=browser <AC-r> reader
 
 " ─────────────────────────────────────────────────────────────────────────────
 " ╭─────────────────────────╮
@@ -142,6 +155,7 @@ command show fillcmdline_nofocus
 command: show5 "Show message for 5 seconds" fillcmdline_tmp 5000
 commdoc fillcmdline_withcount "fill cmdline with cmd and optional count:  [CMD COUNT?] -> :CMD COUNT"
 command fillcmdline_withcount jsb -d¦ fillcmdline(JS_ARGS.length>2 ? JS_ARGS.join(" ").trim() : `${JS_ARGS[1]} 1`)¦
+" TODO: write :message command to print text in messagebox
 
 " | commands for running commands |
 command: _ "Run args as ex command" jsb -d¦ tri.controller.acceptExCmd(JS_ARGS.slice(1).join(" "))¦
@@ -181,10 +195,15 @@ command :prev_ch_cmd :prev_beg ; text.kill_word ; js " " | text.insert_text
 " | commands for running javascript |
 command withjs composite js
 command withjsb composite jsb
+command: js! "Eval js with substitution (‖->||,⊕->|)" cujs -d¦ tri.excmds.js(cutils.tri.parseExpr(JS_ARGS))¦
+command: jsb! "Background eval js with substitution (‖->||,⊕->|)" jsb -d¦ jsb(utils.tri.parseExpr(JS_ARGS))¦
 command: ujs "Load urls.js, S.js and run js" composite js -r urls.js ; js -r S.js ; js
 commdoc cUjs "Load cutils.js, urls.js, shell.js, S.js, run js"
 command cUjs cujs -r urls.js ; js -r S.js ; js -r shell.js ; js -r js/sprintf.js; js
 command: cujs "Load cutils.js and run js" composite js -r cutils.js ; js
+command: cujs! "Load cutils.js and execute command" composite js -r cutils.js ;
+commdoc cUjs! "Load cutils.js, urls.js, shell.js, S.js, execute command"
+command cUjs! cujs -r urls.js ; js -r S.js ; js -r shell.js ; js -r js/sprintf.js;
 command: sitejs "Load S.js, cutils.js, csites.js, run js" cUjs -r csites.js ; js
 command: linkjs "Load cutils & links.js, run" cujs -r links.js ; js
 command: appjs "Load libs, personal.js, capps.js, run js" cUjs -r personal/personal.js ; js -r capps.js ; js
@@ -344,7 +363,9 @@ bind: o "Open URL/search in the current tab" fillcmdline open
 bind: t "Open URL/search in a new tab" fillcmdline tabopen
 
 bind: b<C-h> "show bindings: tabs" showkeys b
+bind: ba "Switch to tab playing audio" tabaudio
 bind: bb "Switch to tab from completion list" fillcmdline tab
+bind: bg "Grab tab from another window" fillcmdline tabgrab
 bind: bo "Open in adjacent tab" fillcmdline tabopen_adj
 bind: bO "Open in adjacent background tab" fillcmdline tabopen_bg
 bind: bl "Open in last tab" fillcmdline tabopen_last
@@ -486,7 +507,6 @@ bind: wl "Focus and clear omnibox" omni_focus
 bind: wo "Omnibox open" fillcmdline omni!
 bind: wr "Reload tridactylrc file" source ~/.tridactyl/tridactylrc
 bind: wu "Undo window" undo window
-bind: ww "Open URL in new window" fillcmdline winopen
 bind: wx "dismiss update notification" xdoitem update_notification
 
 bind: wcc "Customize toolbar, etc" composite ffmenu ; xdokeyseq 0.2 Up Up Up Right Return
@@ -548,6 +568,12 @@ bind: wtk "toggle edit bookmark" xdoitem edit_bookmark
 bind: wtt "toggle bookmarks toolbar" xdokey accel+B
 bind: wtm "toggle menu bar" xdokeyseq 0.2 menuacc+v → ↵
 
+" | ww -- browser/window |
+bind: ww<C-h> "(show bindings: browser/window)" showkeys ww
+bind: wwo "Open URL in new window" fillcmdline winopen
+bind: wwp "Open URL in new window" fillcmdline winopen -private
+bind: www "Detach tab" tabdetach
+
 " ───────────────────────────────────────────────────────────────────────────────
 " ╭────────────╮
 " │ searchurls │
@@ -568,15 +594,6 @@ unbind /
 
 commdoc kwsearch_last "Keyword bookmark search: last tab"
 command kwsearch_last jsb -d¦ places.kw.open(JS_ARGS)¦
-commdoc kwsearch_adj "Keyword bookmark search: adjacent tab"
-command kwsearch_adj jsb -d¦ places.kw.open(JS_ARGS, {where:"related"})¦
-commdoc kwsearch_bg "Keyword bookmark search: background adjacent tab"
-command kwsearch_bg jsb -d¦ places.kw.open(JS_ARGS, {where:"related", background:true})¦
-commdoc kwsearch_here "Keyword bookmark search: current tab"
-command kwsearch_here jsb -d¦ places.kw.open(JS_ARGS, {where:"here"})¦
-commdoc multienginesearch_last "Search multiple engines with same query [...Es Q]"
-command multienginesearch_last jsb -d¦ places.kw.multiengine(JS_ARGS)¦
-commdoc multienginesearch_last! "Search multiple engines (in quotes) with same (multiword) query ['...Es' ...Q]"
 command multienginesearch_last! jsb -d¦ places.kw.multi(JS_ARGS, {singleQuery:true})¦
 commdoc multienginesearch_adj "Search multiple engines with same query: adjacent tab [...Es Q]"
 command multienginesearch_adj jsb -d¦ places.kw.multiengine(JS_ARGS, {where:"related"})¦
@@ -614,16 +631,17 @@ command searchreplace_adj cUjs -d¦ urls.mod.setQuery("q", parseArgs(JS_ARGS, "s
 bind: s/ "Search with :find command" fillcmdline find
 bind: s? "Enter visual mode, show :find result" :: findselect ; findnext --search-from-view
 bind: g/ "Tridactyl find: show current match in visual mode" findselect
-bind: n "Tridactyl find: next match" findnext --search-from-view
-bind: N "Tridactyl find: previous match" findnext --search-from-view --reverse
+bind: sn "Tridactyl find: next match" findnext --search-from-view
+bind: sN "Tridactyl find: previous match" findnext --search-from-view --reverse
 bind: ? "Tridactyl find: search from bottom" fillcmdline find -?
+bind: sv "Tridactyl find: enter visual mode" findselect
 bind: <C-/> "Tridactyl find: remove search highlighting" clearsearchhighlight
 
 " | firefox find command |
 command: nativelinksearch "Search for links (FF builtin)" xdokeyseq 0.2 ctrl+v apostrophe
 bind: sl "Search with firefox link search" nativelinksearch
-bind: sn "Native find: next match" xdo key F3
-bind: sN "Native find: previous match" xdo key Shift+F3
+bind: n "Native find: next match" xdo key F3
+bind: N "Native find: previous match" xdo key Shift+F3
 bind: ,<C-/> "Native find: remove search highlighting" jsb browser.find.removeHighlighting()
 
 " | :hl highlighting command |
@@ -636,15 +654,26 @@ bind: <A--> "hl: turn off highlighting" hloff
 " TODO: implement these properly with forwards/backwards cycling
 bind * js tri.controller.acceptExCmd(`find ${window.getSelection()+""}`);
 bind # js tri.controller.acceptExCmd(`find -? ${window.getSelection()+""}`);
+bind --mode=visual * js tri.controller.acceptExCmd(`find ${window.getSelection()+""}`);
+bind --mode=visual # js tri.controller.acceptExCmd(`find -? ${window.getSelection()+""}`);
 
 bind: s<C-h> "(show bindings: search)" showkeys s
 bind: sa "Open keyword search in adjacent tab [Rofi]" !  echo -n "tabopen_adj "; kwsearch -Sw1
 bind: sb "Open keyword search in adjacent background tab [Rofi]" !  echo -n "tabopen_bg "; kwsearch -Sw1
 bind: so "Open keyword search in current tab [Rofi]" ! echo -n "open "; kwsearch -Sw1
+bind: sg "Open google search in adjacent tab" : tabopen! g
 bind: st "Open keyword search in last tab [Rofi]" !  echo -n "tabopen_last "; kwsearch -Sw1
 bind: sr "Repeat current search with new search term" :fill `searchreplace${COUNT?"_adj":""}`
-bind: su "Open searchurl/bmark/URL in new tab" fillcmdline tabopen_searchurl
+bind: su "Open searchurl/bmark/URL in new tab" : bmarks -t
+
+" | s; -- search/clipboard |
 bind: s;; "Search clipboard contents with engine" composite getclip | fillcmdline searchwithengine
+bdoc s;g "Search clipboard contents with google"
+bind s;g jsb tri.native.clipboard("get").then(s=>tabopen(`https://www.google.com.au/search?q=${s}`))
+bdoc s;w "Search clipboard contents with wikipedia"
+bind s;w jsb tri.native.clipboard("get").then(s=>tabopen(`https://en.wikipedia.org/w/index.php?search=${s}`))
+
+bind: sdd "Search domain with google" todo
 
 " | sh -- search/history |
 bind: sh<C-h> "(show bindings: search/history)" showkeys sh
@@ -690,8 +719,15 @@ bind sm;Q ! kwsearch -w -S -m -1|sed -r 's/.*/multienginesearch_last! "\0"/'
 bind: ss<C-h> "(show bindings: search/shop)" showkeys ss
 bind: ssu "Search supermarkets" fillcmdline multienginesearch! "shopwoo shopcol"
 bind: ssU "Search supermarkets: last tab" fillcmdline multienginesearch_last! "shopwoo shopcol"
-bind: ssz "Search amazon and ebay" fillcmdline multienginesearch! "e amazau"
-bind: ssZ "Search amazon and ebay: last tab" fillcmdline multienginesearch_last! "e amazau"
+bind: sso "Search amazon, aliexpress, temu and ebay" fillcmdline multienginesearch! "amazau shopali shoptemu e"
+bdoc ssO "Search amazon, aliexpress, temu and ebay: last tab"
+bind ssO fillcmdline multienginesearch_last! "amazau shopali shoptemu e"
+bind: sst "Search temu and aliexpress" fillcmdline multienginesearch! "temu shopali"
+bind: ssT "Search temu and aliexpress: last tab" fillcmdline multienginesearch_last! "temu shopali"
+bind: sse "Search amazon and ebay" fillcmdline multienginesearch! "e amazau"
+bind: ssE "Search amazon and ebay: last tab" fillcmdline multienginesearch_last! "e amazau"
+bind: ssz "Search amazon and aliexpress" fillcmdline multienginesearch! "amazau shopali"
+bind: ssZ "Search amazon and aliexpress: last tab" fillcmdline multienginesearch_last! "amazau shopali"
 
 " | ssa -- search/shopping/art |
 bind: ssa<C-h> "(show bindings: search/shopping/art)" showkeys ssa
@@ -733,6 +769,15 @@ bind: <C-h>s "Search normal keybinding definitions (subconfigs)" fillcmdline sea
 bind: <C-h>u "View URL-specific keybindings" fillcmdline bindurl
 bdoc <C-h>x "Open xdotool keycodes list"
 bind <C-h>x tabopenorswitchc https://gitlab.com/cunidev/gestures/-/wikis/xdotool-list-of-key-codes
+" ───────────────────────────────────────────────────────────────────────────────
+" ╭────────────────╮
+" │ <C-y> -- store │
+" ╰────────────────╯
+" TODO: finish implementing
+command: store "Store and retrieve information" jsb -d¦ utils.store(JS_ARGS)¦
+unbind <C-y>t
+bind: <C-y>t "Store time" :: js (new Date).toTimeString() | store put time
+bind: <C-y><C-y>t "Show stored times" store list time
 
 " ───────────────────────────────────────────────────────────────────────────────
 " ╭───────────╮
@@ -751,10 +796,11 @@ command: yankjs "Yank javascript result" cujs -d¦ cutils.yankjsWr(JS_ARGS)¦
 bind y<C-h> showkeys y
 bind: yf "Yank element text by CSS selector (first match)" fillcmdline yankfirst
 bind: ym "Yank the current mouse position [X Y]" yankmousepos
-bind: yp "Yank paragraph/heading" yankhint p,code,pre,h1,h2,h3,h4,h5,h6,output,table,tr
+bind: yp "Yank paragraph/heading" yankhint p,code,pre,h1,h2,h3,h4,h5,h6,output,table,tr,textarea,input
 bind: ys "Yank element text by CSS selector [HINT]" fillcmdline yankhint
 bind: yS "Yank element text by CSS selector (all)" fillcmdline yankall
 bind: yT "Yank title" yanktitle
+bind: yv "Yank selection" cujs cutils.yank(window.getSelection())
 
 bdoc y? "Yank the current tridactyl config as JSON"
 bind y? jsb tri.excmds.yank(JSON.stringify(tri.config.USERCONFIG))
@@ -810,6 +856,7 @@ bind yLM :: cuhint -Jc ul,ol -F l=>cutils.yank([...l.children].map(e=>e.textCont
 command: hinttable "Execute hint -Jc table -F" hint -Jc table -F
 command: cuhinttable "Load cutils.js and execute hint -Jc table -F" cujs ; hint -Jc table -F
 
+unbind yt
 bind: yt<C-h> "(show bindings: yank/table)" showkeys yt
 bind: ytc<C-h> "(show bindings: yank/table/columns)" showkeys ytc
 bind: ytcc "Copy table columns [HINT]" fillcmdline copytablecols
@@ -820,6 +867,8 @@ bdoc ytr "Yank table row [HINT]"
 bind ytr yankhint tr
 bdoc ytt "Yank table contents [HINT]"
 bind ytt cuhinttable e=>cutils.yank([...e.rows].slice(1).map(r=>[...r.cells].map(txtcontent).join("\t")).join("\n"))
+bdoc ytT "Yank table contents with headings [HINT]"
+bind ytT cuhinttable e=>cutils.yank([...e.rows].map(r=>[...r.cells].map(txtcontent).join("\t")).join("\n"))
 bdoc yth "Yank table column headings"
 bind yth cuhinttable e=>cutils.yank([...e.querySelectorAll("tr:first-child>th")].map(c=>c.textContent).join("\n"))
 bdoc ytm "Yank table as markdown"
@@ -830,6 +879,11 @@ bind: yt, "Yank table to CSV" cujs! hinttable t=>cutils.yank(cutils.table2csv(t)
 bind: yu<C-h> "(show bindings: yank/URL)" showkeys yu
 bind: yugu "Yank nth parent URL" js_count cutils.yank(urls.getNthParent(COUNT))
 bind: yugU "Yank nth from root URL" js_count cutils.yank(urls.fromRoot(COUNT))
+" yuo Note: using utils.yank(tri.contentLocation) gives error -
+"   controller in excmd: Error: Could not establish connection. Receiving end does not exist.
+bind: yuo "Yank URL before redirects" jsb utils.yank(`${tri.contentLocation}`)
+bdoc yup "Yank page URL without query or fragment"
+bind yup cujs cutils.yank(document.location.toLocaleString().replace(/[?#].*/,""))
 bind: yuu "Yank all tab URLs" jsb utils.tab.getUrlList(true).then(p=>yank(p))
 bind: yu3 "Yank URL with fragment [HINTS]" :: cUjs ; hint -c [id],[name] -F e=>cutils.yank(urls.fragmentURL(e))
 
@@ -962,6 +1016,10 @@ bind a;w hintpipe a href | js -p tri.controller.acceptExCmd(`tabopen https://web
 " ╰──────────────────╯
 bind: ab<C-h> "(show bindings: apps/books)" showkeys ab
 bind: abb "Open readinglist in BookBrowser" jsb apps.bookbrowser()
+" FIXME: 
+bind: abk "Open Kavita" jsb exclaim("/opt/bin/Kavita &") && utils.tab.openOrSwitch("http://localhost:5000/library/")
+bind: abe "BookBrowser: open ebook: epub" topos! http://localhost:8090/static/reader/epub/
+bind: abp "BookBrowser: open ebook: pdf" topos! http://localhost:8090/static/reader/pdf/web/viewer.html?file=
 bind: abr "Restart BookBrowser; show readinglist in BookBrowser" jsb apps.bookbrowser({restart:true})
 
 " ───────────────────────────────────────────────────────────────────────────────
@@ -1033,6 +1091,7 @@ bind: adyy "Yank last download path" yankdlpath
 bind: aoc "Open URL in Google Chrome" withurl ! /usr/local/bin/google-chrome
 bind: aof "Open URL in Waterfox" withurl ! /opt/waterfox/waterfox --new-tab
 bind: aog "Open URL in Google Cache" urltoggleprefix http://webcache.googleusercontent.com/search?q=cache:
+bind: aop "Open URL in private window" withurl : winopen -private
 bdoc aow "Toggle wayback machine"
 bind aow urltoggle https://web.archive.org/web/https: https: https?://web.archive.org/web/[^:]+/https?: https?:
 
@@ -1076,6 +1135,7 @@ bind: atpb "Bing translate page" bingtranslatepage
 " TODO: use mimeopen --database to use custom list of programs
 bind: axa "Open file/URL with mimeopen (ask app)" shellcmdonurlfile! mimeopen -a
 bind: axd "Open file/URL with mimeopen (default)" shellcmdonurlfile mimeopen -n
+bind: axD "Open file: URL directory with dolphin" shellcmdonurlfile dolphin
 bdoc axp "Open PDF link as HTML"
 bind axp jsb tri.excmds.hint("-y").then(url=>shell.cmdOnURLFile('pdf2htmlEX %f && firefox *.html', url))
 bind: axx "Open file/URL (enter program)" fillcmdline shellcmdonurlfile
@@ -1147,8 +1207,8 @@ bind: ,agdt "Open Tabletop Builds" topos https://tabletopbuilds.com/
 bind ,am<C-h> showkeys ,am
 bind: ,amc "Open Google Contacts" tabopenorswitchc https://contacts.google.com/?hl=en&tab=mC
 bind: ,amC "Open Gmail Contacts (basic)" tabopenorswitchc https://mail.google.com/mail/u/0/h/k4067n2i55u9/?&v=cl
-bind: ,amm "Open Gmail (basic)" tabopenorswitchc https://mail.google.com/mail/u/0/h/1f0xqcpo2pdl3/?f=1
-bind: ,amM "Open Gmail" tabopenorswitchc https://mail.google.com/mail/u/0/#inbox
+bind: ,amM "Open Gmail (basic)" tabopenorswitchc https://mail.google.com/mail/u/0/h/1f0xqcpo2pdl3/?f=1
+bind: ,amm "Open Gmail" tabopenorswitchc https://mail.google.com/mail/u/0/#all
 bind: ,ams "Open Gmail: starred" topos https://mail.google.com/mail/u/0/h/14m13dy1c0to/?&s=r
 bind: ,amw "Compose mail (gmail)" tabopenorswitchc https://mail.google.com/mail/u/0/h/1vlpaqi99ql4v/?&cs=b&pv=tl&v=b
 bdoc ,amu "Click unsubscribe"
@@ -1161,29 +1221,31 @@ bind: ,amy "Open Yahoo Mail" tabopenorswitchc https://au.mail.yahoo.com/d/folder
 bind ,as<C-h> showkeys ,as
 bind: ,asa "Open Amazon AU" topos https://www.amazon.com.au/gp/cart/view.html/ref=nav_cart
 bind: ,asA "Open Aliexpress" topos https://www.aliexpress.com/p/order/index.html
-bind: ,asc "Open Coles" topos https://shop.coles.com.au/a/casino/home
+bind: ,asc "Open Coles" topos https://www.coles.com.au/bought-before
 bind: ,ase "open eBay" topos https://cart.ebay.com.au
 bind: ,asj "open Jackson's Art" topos https://www.jacksonsart.com/en-au/checkout/cart/
 bind: ,asl "Open liquor specials" jsb utils.tab.openMultiple(sites.LISTS.liquor_specials, {background:true});
 bind: ,aso "Open Amazon AU and eBay orders" jsb utils.tab.openMultiple(sites.LISTS.orders)
 bind: ,asp "Open Paypal" topos https://www.paypal.com/myaccount/home
 bind: ,ass "Open Amazon AU and eBay" jsb utils.tab.openMultiple(sites.LISTS.main)
+bind: ,ast "Open Temu" topos https://www.temu.com/au/
 bind: ,asu "Open supermarkets" jsb utils.tab.openMultiple(sites.LISTS.supermarkets)
 bind: ,asw "Open Woolworths" topos https://www.woolworths.com.au/shop/mylists
-bind: ,asz "Open Amazon AU" topos https://www.amazon.com.au/gp/cart/view.html/ref=nav_cart
-bind: ,asZ "Open Amazon US" topos https://www.amazon.com/gp/cart/view.html/ref=nav_cart
+bind: ,asz "Open Amazon AU" topos https://www.amazon.com.au/gp/cart/view.html
+bind: ,asZ "Open Amazon US" topos https://www.amazon.com/gp/cart/view.html
 
 " ╭───────────────╮
 " │ ,av -- web/AV │
 " ╰───────────────╯
 bind ,av<C-h> showkeys ,av
 bind: ,ava "AccuRadio Classical" topos https://www.accuradio.com/classical/
+bind: ,avc "Open Crunchyroll" topos https://www.crunchyroll.com/search
 bind: ,avd "Open Disney Plus" topos https://www.disneyplus.com/en-gb/home
 bind: ,avf "Open video apps (free to air)" jsb utils.tab.openMultiple(sites.LISTS.video_apps_freetoair)
 bind: ,avn "Open Netflix" topos https://www.netflix.com/
-bind: ,avp "Goto Amazon Prime Video" topos https://www.primevideo.com/storefront/home/ref=atv_nb_logo
+bind: ,avp "Open Amazon Prime Video" topos https://www.primevideo.com/storefront/home/ref=atv_nb_logo
 bind: ,avv "Open video apps" jsb utils.tab.openMultiple(sites.LISTS.video_apps)
-bind: ,avy "Goto Youtube" topos https://www.youtube.com/
+bind: ,avy "Open Youtube" topos https://www.youtube.com/
 
 " ╭────────────────────╮
 " │ ,aw -- web/weather │
@@ -1198,7 +1260,7 @@ bdoc ,aws "Goonellabah Sunrise and Sunset Times"
 bind ,aws suncalc! ((s,t)=>`SUNRISE: ${s}\t\nSUNSET: ${t}`)(...capps.sunriseSunset(...user.latlong))
 bind: ,aww "Lismore Weather (BoM)" topos http://www.bom.gov.au/nsw/forecasts/lismore.shtml
 bind: ,awt "Goonellabah Weather (timeanddate.com)" topos https://www.timeanddate.com/weather/@2164966
-bind: ,awz "Goonellabah Weather (weatherzone)" topos https://www.weatherzone.com.au/nsw/northern-rivers/goonellabah
+bind: ,awz "Goonellabah Weather (weatherzone)" topos https://www.weatherzone.com/au/nsw/northern-rivers/goonellabah
 
 " ───────────────────────────────────────────────────────────────────────────────
 " ╭────────────────────╮
@@ -1237,8 +1299,9 @@ command jsb_getproperties jsb -d¦ utils.message(Object.getOwnPropertyNames(eval
 commdoc jsbe "Eval expression and display in commandline"
 command jsbe jsb -d¦ tri.excmds.jsb(`tri.excmds.fillcmdline_nofocus(${JS_ARGS.join(" ")})`)¦
 commdoc jsbm "Eval expression and display in a message box"
+" FIXME: doesn't work for displaying a method, eg. `:jsbm apps.convertUnits`
 command jsbm jsb -d¦ tri.excmds.jsb(`utils.msg(${JS_ARGS.join(" ")})`)¦
-commdoc jse "Find elements matching selector and display in a message box"
+commdoc getselector "Find elements matching selector and display in a message box"
 command getselector js -d¦ alert([...document.querySelectorAll(JS_ARGS.join(" "))].map(t=>t.tagName+"\t"+t.innerText.slice(0,50).replace("\n","\t")).join("\n"))¦
 command jseq composite js -r cutils.js ; js -d¦ fillcmdline_nofocus(eval(JS_ARGS.join(" ")))¦
 command jseq! composite js -r cutils.js ; js -d¦ fillcmdline("jseq! "+eval(JS_ARGS.join(" ")))¦
@@ -1254,6 +1317,7 @@ bind: ,es "Show elements matching SELECTOR" fillcmdline getselector
 " | ,eb -- jsb eval |
 bind ,eb<C-h> showkeys ,eb
 bind: ,ebb "Eval expression and display in message box [COUNT: don't display]" :fill COUNT?"jsb":"jsbm"
+bind: ,ebe "Evaluate expression and display in message box" :fill "jsbe"
 bind: ,ebp "Display properties of expression in message box" fillcmdline jsb_getproperties
 
 bind: J "Evaluate javascript expression in commandline" fillcmdline jseq
@@ -1282,6 +1346,7 @@ command imagematrix cujs -d¦ cutils.img.hint.cssTransform(`matrix(${JS_ARGS.sli
 command: mogrify "Transform image with mogrify" cujs -d¦ cutils.img.mogrify(JS_ARGS.slice(1).join(" "))¦
 
 bind: ,i<C-h> "(show bindings: images)" showkeys ,i
+bind: ,id "Convert image to data URI" js -r js/todatauri.js
 
 bind: ,ii<C-h> "(show bindings: images/hints)" showkeys ,ii
 bind: ,iif "Flip image horizontally [HINTS]" hint img -F e=>e.style.transform=e.style.transform+" scaleX(-1)"
@@ -1292,8 +1357,10 @@ bind: ,iii "Cancel image transforms [HINTS]" hint img -F e=>e.style.transform=""
 bind: ,iiI "Cancel image filters [HINTS]" hint img -F e=>e.style.filter=""
 bind: ,iim "Transform image using matrix [HINTS]" fillcmdline imagematrix
 bind: ,iir "Resize image [HINTS]" fillcmdline imageresize
-bind: ,iit "Transform image [HINTS]" hint img -F e=>fillcmdline("imagetransform "+e.style.transform)
-bind: ,iiT "Filter image [HINTS]" hint img -F e=>e.style.filter=prompt("filter: ", e.style.filter)
+bind: ,iiR "Rotate image 90°ccw [HINTS]" hint img -F e=>e.style.filter=e.style.filter+" rotate(270deg)"
+bind: ,iit "Transform image [HINTS]" : imagetransform
+bind: ,ii;t "Transform image [HINTS]" hint img -F e=>fillcmdline("imagetransform "+e.style.transform)
+bind: ,iiT "Filter image [HINTS]" hint img -F e=>e.style.filter=prompt("filter: ", e.?style.?filter)
 bdoc ,ii? "Show image transforms [HINTS]"
 bind ,ii? hint img -F e=>alert(`transform: ${e.style.transform}\nfilter: ${e.style.filter}`)
 
@@ -1325,9 +1392,12 @@ bind: ,jkv "Visual Kanji Search (clipboard)" pastef https://thekanjimap.com/inde
 bind ,l<C-h> showkeys ,l
 
 bind: ,la "Append links to end of page" linkjs links.append()
+" FIX
+bind: ,ll "Show links in new page" linkjs links.show()
 bind: ,lm "Append links as markdown to end of page" linkjs links.appendAsMarkdown()
 bind: ,ls "Make links selectable (select-like-a-boss)" js -r js/select-like-a-boss.js
 bind: ,lt "Append link text & destinations to end of page" linkjs links.appendWithText()
+bind: ,lv "Show visited links" cujs cutils.css.toggleOrCreate("visitedlinks", [":visited", {color: "#681da8 !important"}])
 
 " ───────────────────────────────────────────────────────────────────────────────
 " ╭──────────────────╮
@@ -1502,8 +1572,10 @@ bind ,xtm :: cujs -r js/table2md.js ; hinttable -F e=>cutils.yank(convertToMarkd
 bdoc ,xtn "Show number of rows in table body [HINTS]"
 bind ,xtn :: hint -Jc table -F t=>t.tBodies[0].getElementsByTagName("tr").length | sprintf "#rows: %s" | show5
 bind: ,xtt "Scroll table into view" scrolltableintoview
-bdoc ,xtw "Widen table"
-bind ,xtw cujs $$("table").forEach(e=>{(e.style.maxWidth="1400px")&&(e.parentElement.style.maxWidth="1400px")})
+bdoc ,xtw "Widen tables"
+bind ,xtw cujs $$("table").forEach(e=>{(e.style.maxWidth="2000px")&&(e.parentElement.style.maxWidth="2000px")})
+bdoc ,xt;w "Widen table (aggressive)"
+bind ,xt;w cujs $$("table").forEach(e=>{(e.style.width="2000px")&&(e.parentElement.style.width="2000px")})
 bind: ,xt/ "Compute column" : tablecalc
 
 " | ,xts -- misc/table/sort |
@@ -1549,12 +1621,17 @@ bind ,,fb  composite set hintchars 0123456789 ; hint -b ; unset hintchars
 bind ,,ff  composite set hintchars 0123456789 ; hint ; unset hintchars
 bind ,,ft  composite set hintchars 0123456789 ; hint -t ; unset hintchars
 
+" | ,,l -- follow links |
 bind: ,,lu "Follow unvisited link [HINTS]" hint -c :link
 bind: ,,lv "Follow visited link [HINTS]" hint -c :visited
 bind: ,,lU "Follow unvisited link in new tab [HINTS]" hint -c :link
 bind: ,,lV "Follow visited link in new tab [HINTS]" hint -c :visited
 
 " │ ,,n -- hints/edit │ see ,n above
+
+" | ,,t -- hints/table |
+bind: ,,t<C-h> "(show bindings: hints/table)" showkeys ,,t
+bind: ,,tw "Widen table" hinttable e=>{(e.style.width="2000px")&&(e.parentElement.style.width="2000px")}
 
 " ───────────────────────────────────────────────────────────────────────────────
 " ╭───────╮

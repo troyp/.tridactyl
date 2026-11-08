@@ -14,13 +14,16 @@ jsb -r settings.js
 set gimode nextinput
 set tabclosepinned false
 set relatedopenpos related
-set tabopenpos last
+set tabopenpos related
 set followpagepatterns.next \\b(forward|next|more|older)\\b|(>>|»)$|(>|»|▸|►)$|次|下|后
-set followpagepatterns.prev \\b(back|prev(ious)?|less|newer)\\b|(<|«|◂|◄)$|前|上
+set followpagepatterns.prev \\b(back|prev|less|newer|previous)\\b|(<|«|◂|◄)$|前|上
 set hintchars hjklasdfgyuiopqwertnmzxcvb
 set hintfiltermode vimperator-reflow
 set completions.Bmark.autoselect false
 set modeindicatorshowkeys true
+set csp clobber
+set autocontainmode relaxed
+set profiledir /home/troy/.mozilla/firefox/b0jy9iy0.troy
 
 " ───────────────────────────────────────────────────────────────────────────────
 " ╭──────────────╮
@@ -28,7 +31,17 @@ set modeindicatorshowkeys true
 " ╰──────────────╯
 
 guiset_quiet statuspanel right
-guiset_quiet hoverlink right
+guiset_quiet hoverlink top-right
+
+" ───────────────────────────────────────────────────────────────────────────────
+" ╭────────────────────────────╮
+" │ site optimization settings │
+" ╰────────────────────────────╯
+" allowautofocus: whether page can focus via js; use in conjuction with about:config browser.autofocus
+" commandlineterriblewebsitefix: auto-reinserts commandline when site removes it
+" noiframe: disable commandline iframe
+" preventautofocusjackhammer: use loop to prevent autofocus until interaction
+" superignore: mostly ignore tridactyl
 
 " ───────────────────────────────────────────────────────────────────────────────
 " ╭───────────────────────╮
@@ -42,8 +55,12 @@ setpref browser.tabs.tabMinWidth 120
 setpref browser.urlbar.speculativeConnect.enabled false
 setpref privacy.trackingprotection.enabled true
 setpref security.mixed_content.block_active_content false
-" use Alt- as the modifier for firefox keybindings
-setpref ui.key.accelKey 18
+setpref toolkit.zoomManager.zoomValues 0.2,0.25,0.33,0.5,0.67,0.8,0.9,1.0,1.11,1.25,1.5,2,3,4,5
+setpref zoom.maxPercent 1000
+setpref zoom.minPercent 10
+
+" modifier for firefox keybindings: Alt=18, Super=91
+setpref ui.key.accelKey 91
 
 " ───────────────────────────────────────────────────────────────────────────────
 " ╭──────────────╮

@@ -94,8 +94,11 @@ var csites = {
     },
 
     f: {
+        _site: "file://",
+
         baseURL: function(withProtocol=true) {
-            const match = tri.contentLocation.href.match(/https?:\/\/([^./]+\.(wikia|fandom).com)/);
+            /* regex: escape / in character class to help syntax checker */
+            const match = tri.contentLocation.href.match(/https?:\/\/([^.\/]+\.(wikia|fandom).com)/);
             return match?.[withProtocol?0:1];
         },
         search: function(s, opts={}) {
@@ -111,6 +114,27 @@ var csites = {
 
     g: {
         _site: "google.com",
+
+        displayImagesBlock: function(display_p) {
+            const imagesHeading = cutils.get("div:has(div>div>span)", /^Images$/)?.[0];
+            const imagesDiv = imagesHeading?.nextElementSibling;
+            if (!imagesDiv) return false;
+            switch (display_p) {
+                case "toggle":
+                    const state = imagesDiv.style.display;
+                    imagesDiv.style.display = state=="none" ? "block" : "none";
+                    break;
+                case true:
+                case "block":
+                    imagesDiv.style.display = "block";
+                    break;
+                case false:
+                    imagesDiv.style.display = "none";
+                    break;
+                default:
+                    imagesDiv.style.display = display_p;
+            }
+        },
 
         go: async function() {
             const url = tri.contentLocation.href;
@@ -128,6 +152,18 @@ var csites = {
                 return res;
             } else return null;
         },
+
+        showMoreFromSite: function(searchLink) {
+            const u = new URL(document.location);
+            const searchLinkURL = new URL(searchLink.href);
+            const params = u.searchParams;
+            params.set(
+                "q",
+                `${params.get("q")} site:${searchLinkURL.host}`
+            );
+            document.location = u;
+        },
+
     },
 
     gh: {

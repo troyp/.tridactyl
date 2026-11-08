@@ -104,9 +104,12 @@ places.kw = {
         return tri.native.run(cmd).then(res => res.content && utils.tab.open(res.content, opts));
     },
 
-    rofiGetKW: async function(opts={where: "related"}) {
-        const switches = opts?.switches || "-Swa";
-        const cmd = `${tri.config.get("kwsearch")} ${switches}`;
+    rofiGetKW: async function(opts={}) {
+        opts = utils.tri.parseOpts(opts,{
+            castString: "switches",
+            nullishDefaults: { switches: "-Swa" },
+        });
+        const cmd = `${tri.config.get("kwsearch")} ${opts.switches}`;
         const res = await tri.native.run(cmd);
         return res.content;
     },
@@ -147,6 +150,25 @@ places.kw = {
               : SEs.flatMap(se=>queries.map(q=>[se,q]));
         for (const s of searches) this.open(s, opts);
     },
+
+    search: function(rawargs, opts={}) {
+        opts = utils.tri.parseOpts(opts, {
+            defaults: {
+                where: "adjacent",
+                type: "kwsearch",
+            },
+            castString: "type",
+        });
+        switch(opts.type) {
+          case kwsearch:
+              break;
+          case polysearch:
+              break;
+          case searchwith:
+              break;
+        }
+    },
+
 
 };
 
@@ -241,10 +263,11 @@ places.hist = {
                 multi: true,
             },
             nullishDefaults: {
-                prompt: "Select tabs (S-Enter): ",
+                prompt: "Search history (S-Enter): ",
             },
             castString: "text",
             castNumber: "daysAgo",
+            castBoolean: "queryText",
         });
         /* time range of results */
         if (!opts.hoursAgo && !opts.startTime && !opts.endTime)
@@ -270,6 +293,7 @@ places.hist = {
         if (opts.queryText)
             opts.text ||= await utils.prompt("text to search:");
         /* main */
+        if (opts.text == null || typeof opts.text == "undefined") return null;
         const items = await browser.history.search({
             text: opts.text,
             startTime: startTime,
@@ -294,12 +318,15 @@ places.hist = {
     open: async function(opts={}) {
         opts.where ||= "last";
         const items = await this.get(opts);
-        items.forEach(async item => await utils.tab.open(item.url, opts));
-        return items?.length;
+        if (items) {
+            items.forEach(async item => await utils.tab.open(item.url, opts));
+            return items?.length;
+        } else return null;
     },
 
     openWr: async function(args, opts={}) {
         args = utils.tri.parseArgs(args);
+        opts = utils.tri.parseOpts(opts, {castBoolean: "queryText", castString: "text",});
         const [where, bg, days] = args;
         opts.background ??= utils.parseBool(bg);
         if (!opts.daysAgo && !opts.hoursAgo && !opts.startTime)

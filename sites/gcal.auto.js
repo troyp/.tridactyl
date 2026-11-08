@@ -7,17 +7,28 @@
 const fade = ratio => component => 255-((255-component)/ratio);
 const rgb = (r,g,b)=>`rgb(${r}, ${g}, ${b})`;
 const buttonFader = fade(5);
+const borderShader = fade(0.1);
 
 document.querySelectorAll("div[role=main] div[role=button]").forEach(e => {
     if (!e.style.backgroundColor) {
         const rgbRE = /rgb\((\d+), *(\d+), *(\d+)\)/;
-        const dotcolor = e.firstChild.firstChild.style.borderColor || rgb(90,90,90);
-        const match = dotcolor.match(rgbRE);
-        const components = match.slice(1).map(buttonFader);
-        const bgcolor = `rgb(${components})`;
-        e.firstChild.style.color="${dotcolor} !important";
-        e.style.backgroundColor=bgcolor;
-        e.style.border=`1px solid ${dotcolor}`;
+        const dotcolor = e.firstChild.firstChild.style.borderColor;
+        const bgcolor_orig = e.style?.backgroundColor;
+        if (dotcolor) {
+            let match = dotcolor.match(rgbRE);
+            let components = match.slice(1).map(buttonFader);
+            let bgcolor = `rgb(${components})`;
+            e.firstChild.style.color="${dotcolor} !important";
+            e.style.backgroundColor=bgcolor;
+            e.style.border=`1px solid ${dotcolor}`;
+        } else if (bgcolor_orig) {
+            let match = bgcolor_orig.match(rgbRE);
+            let components = match.slice(1).map(borderShader);
+            // let bordercolor = `rgb(${components})`;
+            // let bordercolor = `rgb(0,0,255)`;
+            // e.style.border=`1px solid ${bordercolor}`;
+            e.style.border=`1px solid blue`;
+        }
     }
 });
 

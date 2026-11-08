@@ -93,12 +93,8 @@ var apps = {
 
     unicode: async function(args) {
         const s = utils.tri.parseArgs(args, "str");
-        if (s.length == 1) {
-            return tri.controller.acceptExCmd(`!! unicode ${s} | sed 's/\s+/ /g'`);
-        } else {
-            const res = await tri.native.run(`unicode ${s}`);
-            return utils.msg(res.content);
-        }
+        const res = await tri.native.run(`unicode ${s}`);
+        return utils.msg(res.content);
     },
 
 };
@@ -216,6 +212,26 @@ apps.trans = {
         tri.controller.acceptExCmd(cmd);
     },
 
-}
+};
+
+apps.books = {
+    bbrowser: async function(opts={}) {
+        /* open BookBrowser app
+         * https://github.com/pgaskin/BookBrowser
+         */
+        opts.where ||= "1";
+        const script = opts.restart
+              ? "~/.tridactyl/scripts/tri_readinglist_restart"
+              : "~/.tridactyl/scripts/tri_readinglist";
+        const res = await tri.native.run(script);
+        const port = res.content.trim();
+        return utils.tab.openOrSwitch(`http://localhost${port}`, opts.where);
+    },
+
+    kavita: async function() {
+        await shell.runServerAndOpen("cd /opt/Kavita; ./Kavita &", { port: "5000" });
+    },
+
+};
 
 window.apps = apps;
