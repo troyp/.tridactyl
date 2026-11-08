@@ -35,9 +35,8 @@ Object.keys(features_sublinks).forEach(title => {
 });
 
 function isBefore(e1, e2, container=null) {
-    "use strict";
     const parent1 = e1.parentElement;
-    const container = container || (parent1==e2.parentElement) ? parent1 : document;
+    container = container || (parent1==e2.parentElement) ? parent1 : document;
     const elts = container.querySelectorAll("*");
     for (const elt of elts) {
         if (elt==e1) return true;
