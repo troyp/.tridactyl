@@ -659,6 +659,7 @@ ytbind: cds "Screenshot" yt_count! yt.screenshot(Boolean(COUNT))
 ytbind: co<C-h> "(show bindings: youtube/goto)" showkeys co
 ytbind: coh "Goto history" opos https://www.youtube.com/feed/history
 ytbind: col "Goto library" opos https://www.youtube.com/feed/library
+ytbind: col "Goto subscriptions" opos https://www.youtube.com/feed/channels
 
 " | ct -- youtube/toggle |
 ytbind: ctc "Toggle cinema" click .ytp-size-button

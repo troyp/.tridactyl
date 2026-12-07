@@ -201,22 +201,23 @@ dndbbind: cr;f "Goto feats (PH2024)" toposu https://www.dndbeyond.com/sources/dn
 
 " | cr;c -- dndb/rules/2024/classes |
 dndbbind: cr;c<C-h> "(show bindings: dndb/rules/class)" dndbshowkeys cr;c
-dndbbind: cr;c. "Goto Classes" toposu! https://www.dndbeyond.com/classes
-dndbbind: cr;cB "Goto Barbarian" toposu! https://www.dndbeyond.com/classes/2190875-barbarian
-dndbbind: cr;cb "Goto Bard" toposu! https://www.dndbeyond.com/classes/2190876-bard
-dndbbind: cr;cc "Goto Cleric" toposu! https://www.dndbeyond.com/classes/2190877-cleric
-dndbbind: cr;cd "Goto Druid" toposu! https://www.dndbeyond.com/classes/2190878-druid
-dndbbind: cr;cf "Goto Fighter" toposu! https://www.dndbeyond.com/classes/2190879-fighter
-dndbbind: cr;cg "Goto Ranger" toposu! https://www.dndbeyond.com/classes/2190882-ranger
-dndbbind: cr;ck "Goto Warlock" toposu! https://www.dndbeyond.com/classes/2190885-warlock
-dndbbind: cr;cm "Goto Monk" toposu! https://www.dndbeyond.com/classes/2190880-monk
-dndbbind: cr;cn "Goto Barbarian" toposu! https://www.dndbeyond.com/classes/2190875-barbarian
-dndbbind: cr;cp "Goto Paladin" toposu! https://www.dndbeyond.com/classes/2190881-paladin
-dndbbind: cr;cR "Goto Ranger" toposu! https://www.dndbeyond.com/classes/2190882-ranger
-dndbbind: cr;cr "Goto Rogue" toposu! https://www.dndbeyond.com/classes/2190883-rogue
-dndbbind: cr;cs "Goto Sorcerer" toposu! https://www.dndbeyond.com/classes/2190884-sorcerer
-dndbbind: cr;cw "Goto Wizard" toposu! https://www.dndbeyond.com/classes/2190886-wizard
-dndbbind: cr;cW "Goto Warlock" toposu! https://www.dndbeyond.com/classes/2190885-warlock
+dndbbind: cr;c. "Goto Classes 2024" toposu! https://www.dndbeyond.com/classes
+dndbbind: cr;cB "Goto Barbarian 2024" toposu! https://www.dndbeyond.com/classes/2190875-barbarian
+dndbbind: cr;ca "Goto Artificer 2024" toposu! https://www.dndbeyond.com/classes/2656866-artificer
+dndbbind: cr;cb "Goto Bard 2024" toposu! https://www.dndbeyond.com/classes/2190876-bard
+dndbbind: cr;cc "Goto Cleric 2024" toposu! https://www.dndbeyond.com/classes/2190877-cleric
+dndbbind: cr;cd "Goto Druid 2024" toposu! https://www.dndbeyond.com/classes/2190878-druid
+dndbbind: cr;cf "Goto Fighter 2024" toposu! https://www.dndbeyond.com/classes/2190879-fighter
+dndbbind: cr;cg "Goto Ranger 2024" toposu! https://www.dndbeyond.com/classes/2190882-ranger
+dndbbind: cr;ck "Goto Warlock 2024" toposu! https://www.dndbeyond.com/classes/2190885-warlock
+dndbbind: cr;cm "Goto Monk 2024" toposu! https://www.dndbeyond.com/classes/2190880-monk
+dndbbind: cr;cn "Goto Barbarian 2024" toposu! https://www.dndbeyond.com/classes/2190875-barbarian
+dndbbind: cr;cp "Goto Paladin 2024" toposu! https://www.dndbeyond.com/classes/2190881-paladin
+dndbbind: cr;cR "Goto Ranger 2024" toposu! https://www.dndbeyond.com/classes/2190882-ranger
+dndbbind: cr;cr "Goto Rogue 2024" toposu! https://www.dndbeyond.com/classes/2190883-rogue
+dndbbind: cr;cs "Goto Sorcerer 2024" toposu! https://www.dndbeyond.com/classes/2190884-sorcerer
+dndbbind: cr;cw "Goto Wizard 2024" toposu! https://www.dndbeyond.com/classes/2190886-wizard
+dndbbind: cr;cW "Goto Warlock 2024" toposu! https://www.dndbeyond.com/classes/2190885-warlock
 
 " | cr;c; -- dndb/rules/2024/classes-ph |
 dndbbind: cr;c;<C-h> "(show bindings: dndb/rules/class)" dndbshowkeys cr;c
