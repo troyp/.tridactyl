@@ -1615,6 +1615,8 @@ bind ,,c hint -c [class*="expand"],[class="togg"]
 bind: ,,m "Right click element (context menu)" xhintclick 3
 " TODO: handle a list as a cell element
 bind: ,,x "Middle click element" xhintclick 2
+bdoc ,,# "Show number of alphanumeric characters in span of text"
+bind ,,# cujs cutils.message(cutils.showLength())
 
 " | ,,i -- hints/image |
 bind ,,i<C-h> showkeys ,,i
