@@ -836,6 +836,14 @@ var cutils = {
         ],
     },
 
+    showLength: async function(selectors=cutils.SEL['yankspan'], opts={}) {
+        opts.switches ??= "-J";
+        opts.property ||= "textContent";
+        const callback = `e => e["${opts.property}"].replace(/[^a-zA-Z0-9]/g, "").length`;
+        return tri.controller.acceptExCmd(
+            `hint -c ${selectors} ${opts.switches} -F ${callback}`);
+    },
+
     yankhint: async function(selectors, opts={}) {
         opts.switches ??= "-J";
         opts.property ||= "textContent";
