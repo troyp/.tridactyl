@@ -1600,6 +1600,9 @@ command: cshint "Load cutils.js and sitejs and execute hint" sitejs ; hint
 
 " middle and right click using xdotool
 command xhintclick xdoelem a,img,th,button,input,select,details,[onclick],[contenteditable=true],[tabindex] -e click
+" Reverse text in selected elements
+command hintreverse jsb -d¦ tri.controller.acceptExCmd(`hint -qJ -c ${JS_ARGS.slice(1).join(" ")} -F e=>e.textContent = e.textContent.split('').reverse().join('')`)¦
+command hintreverseall jsb -d¦ tri.controller.acceptExCmd(`hint -J! -c ${JS_ARGS.slice(1).join(" ")} -F e=>e.textContent = e.textContent.split('').reverse().join('')`)¦
 
 bind: ;<C-h> "(show bindings: hints)" showkeys ;
 
